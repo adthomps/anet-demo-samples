@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Harbor and Co. account · Accept Customer</title>
+    <style>
+      :root { color-scheme: light; font-family: Georgia, "Times New Roman", serif; background: #f4f1ea; color: #1c1a16; }
+      body { margin: 0; }
+      main { width: min(46rem, calc(100vw - 2rem)); margin: 1.5rem auto; background: #fffdf8; border: 1px solid #d9d1c3; padding: 1.5rem; }
+      h1 { margin-top: 0; }
+      section { border-top: 1px solid #eee; padding: 0.9rem 0; }
+      .row { display: flex; justify-content: space-between; gap: 1rem; align-items: center; }
+      button { font: inherit; background: #1c1a16; color: #fffdf8; border: 0; padding: 0.6rem 0.9rem; cursor: pointer; }
+      button.quiet { background: transparent; color: #1c1a16; border: 1px solid #1c1a16; }
+      button:disabled { opacity: 0.5; }
+      .fn { margin: 0 0 0.3rem; font-size: 0.8rem; letter-spacing: 0.06em; text-transform: uppercase; color: #8a806f; }
+      .muted { color: #6b6355; font-size: 0.9rem; }
+      .sandbox { margin-top: 1.2rem; font-size: 0.85rem; color: #8a806f; }
+      .actions { display: flex; flex-wrap: wrap; gap: 0.5rem; margin-top: 0.6rem; }
+    </style>
+  </head>
+  <body>
+    <main>
+      <p class="fn">Accept Customer · Authorize.Net sandbox</p>
+      <h1>Your Harbor and Co. account</h1>
+      <p>Avery Nguyen · orders@example.com<br />Harbor and Co. receiving, 18 Pier Street, Seattle WA 98101</p>
+      <section>
+        <h2>Open order</h2>
+        <div class="row">
+          <div>Field notes × 3, kraft mailers × 1 · <strong>37.94 USD</strong></div>
+          <div class="muted">Paid at checkout. Not charged again here.</div>
+        </div>
+        <p class="muted">Subtotal 30.50 · Tax 2.44 · Freight 5.00 · Invoice starts with HC</p>
+      </section>
+      <section>
+        <h2>Payment methods</h2>
+        <p>Cards on file stay with Authorize.Net. Add a card, or review the ones already saved for this account. Saving a card uses a test validation and does not capture the wholesale order.</p>
+        <div class="actions">
+          <button type="button" data-form="manage">Review saved cards</button>
+          <button type="button" class="quiet" data-form="addPayment">Add a card</button>
+        </div>
+      </section>
+      <section>
+        <h2>Shipping addresses</h2>
+        <p>Ship-to addresses for later orders are stored with the same customer profile.</p>
+        <div class="actions">
+          <button type="button" class="quiet" data-form="addShipping">Add a shipping address</button>
+        </div>
+      </section>
+      <p id="status" role="status"></p>
+      <form id="profile-form" method="post" hidden></form>
+      <p class="sandbox">Sandbox only. Saved cards are entered on Authorize.Net. This account page does not charge an order.</p>
+    </main>
+    <script>
+      const status = document.getElementById("status");
+      const profileForm = document.getElementById("profile-form");
+      const labels = {
+        manage: "Opening saved cards.",
+        addPayment: "Opening the add-card form.",
+        addShipping: "Opening the shipping address form.",
+      };
+
+      document.querySelectorAll("button[data-form]").forEach((button) => {
+        button.addEventListener("click", () => openHostedForm(button));
+      });
+
+      async function openHostedForm(button) {
+        const form = button.dataset.form;
+        const buttons = document.querySelectorAll("button[data-form]");
+        buttons.forEach((item) => {
+          item.disabled = true;
+        });
+        status.textContent = labels[form];
+        try {
+          const response = await fetch("/api/profile-token", {
+            method: "POST",
+            headers: { "content-type": "application/json" },
+            body: JSON.stringify({ form }),
+          });
+          const body = await response.json();
+          if (!response.ok) {
+            throw new Error(body.error || "The account page could not open Authorize.Net.");
+          }
+          profileForm.action = body.action;
+          profileForm.replaceChildren();
+          const input = document.createElement("input");
+          input.type = "hidden";
+          input.name = "token";
+          input.value = body.token;
+          profileForm.append(input);
+          profileForm.submit();
+        } catch (error) {
+          status.textContent = error instanceof Error ? error.message : "The account page could not open Authorize.Net.";
+          buttons.forEach((item) => {
+            item.disabled = false;
+          });
+        }
+      }
+    </script>
+  </body>
+</html>

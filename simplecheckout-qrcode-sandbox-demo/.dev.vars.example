@@ -1,0 +1,4 @@
+# Simple Checkout button. No API Login ID, Transaction Key, or Signature Key.
+# Payments → Simple Checkout → the item → Copy Website Button HTML.
+# Paste only the LinkId value from that HTML.
+ANET_SIMPLE_CHECKOUT_LINK_ID=""

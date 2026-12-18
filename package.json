@@ -1,0 +1,14 @@
+{
+  "name": "anet-demos",
+  "private": true,
+  "description": "Authorize.Net sandbox demos for Harbor and Co. Each folder is its own Worker. This file only holds helper scripts and installs nothing.",
+  "type": "module",
+  "engines": {
+    "node": ">=22.19"
+  },
+  "scripts": {
+    "test": "node scripts/test-all.mjs",
+    "check:secrets": "node scripts/check-no-secrets.mjs",
+    "pack": "node scripts/pack.mjs"
+  }
+}

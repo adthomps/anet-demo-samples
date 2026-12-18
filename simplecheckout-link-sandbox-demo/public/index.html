@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Harbor and Co. · Payment link</title>
+    <style>
+      :root { color-scheme: light; font-family: Georgia, "Times New Roman", serif; background: #f4f1ea; color: #1c1a16; }
+      body { margin: 0; }
+      main { width: min(42rem, calc(100vw - 2rem)); margin: 1.5rem auto; background: #fffdf8; border: 1px solid #d9d1c3; padding: 1.5rem; }
+      h2 { font-size: 1.1rem; }
+      pre, #address { overflow: auto; background: #f4f1ea; padding: 0.8rem; font-size: 0.85rem; overflow-wrap: anywhere; }
+      .fn { margin: 0 0 0.8rem; font-size: 0.8rem; letter-spacing: 0.06em; text-transform: uppercase; color: #8a806f; }
+      .catalog { border: 1px solid #d9d1c3; background: #fbf8f1; padding: 1.2rem; margin-bottom: 1.2rem; }
+      .catalog h1 { margin: 0.1rem 0 0.4rem; font-size: 1.6rem; }
+      .brand { margin: 0; font-size: 0.9rem; letter-spacing: 0.04em; color: #4a443a; }
+      .price { font-size: 1.3rem; font-weight: 700; margin: 0.6rem 0; }
+      .price.unset { font-size: 1rem; font-weight: 400; color: #4a443a; }
+      .terms { font-size: 0.85rem; color: #6b6355; }
+      .sandbox { margin-top: 1.2rem; font-size: 0.85rem; color: #8a806f; }
+      a.pay { display: inline-block; width: 100%; box-sizing: border-box; background: #1c1a16; color: #fffdf8; text-decoration: none; text-align: center; font-weight: 600; padding: 0.7rem 1rem; }
+    </style>
+  </head>
+  <body>
+    <main>
+      <p class="fn">Simple Checkout link · Authorize.Net sandbox</p>
+      <article class="catalog">
+        <p class="brand">Harbor and Co.</p>
+        <h1 id="item">Field notes, set of 3</h1>
+        <p id="description"></p>
+        <p class="price" id="price"></p>
+        <p class="terms">One fixed-price item. Shipping and any tax are set on this item in Authorize.Net and shown on the payment page.</p>
+        <p><a id="pay" class="pay" hidden target="_blank" rel="noopener">Pay Harbor and Co.</a></p>
+      </article>
+      <h2>Payment link</h2>
+      <p id="address"></p>
+      <pre id="snippet"></pre>
+      <p id="status" role="status"></p>
+      <p class="sandbox">Sandbox only. Opening the Simple Checkout payment link uses a Link ID only, with no API Login ID or key.</p>
+    </main>
+    <script>
+      const status = document.getElementById("status");
+      function fillCatalog(item) {
+        document.getElementById("item").textContent = item.name;
+        document.getElementById("description").textContent = item.description;
+        const price = document.getElementById("price");
+        price.textContent = item.price ? `${item.price} USD` : "Price shown at checkout";
+        price.classList.toggle("unset", !item.price);
+      }
+      fetch("/api/link")
+        .then(async (response) => {
+          const body = await response.json();
+          if (!response.ok) throw new Error(body.error || "The payment link is not configured.");
+          fillCatalog(body.item);
+          const link = document.getElementById("pay");
+          link.href = body.url;
+          link.hidden = false;
+          document.getElementById("address").textContent = body.url;
+          document.getElementById("snippet").textContent = body.html;
+          status.textContent = "Pay Harbor and Co. opens the Authorize.Net payment page for this item in a new tab.";
+        })
+        .catch((error) => {
+          status.textContent = error instanceof Error ? error.message : "The payment link is not configured.";
+        });
+    </script>
+  </body>
+</html>

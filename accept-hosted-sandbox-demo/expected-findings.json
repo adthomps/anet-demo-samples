@@ -1,0 +1,22 @@
+{
+  "$comment": "Expected findings for the ANET to VAS SMB MCP scanner. Scored by the MCP's sample test. Product names use the MCP vocabulary.",
+  "sample": "accept-hosted-sandbox-demo",
+  "merchant": "Harbor and Co.",
+  "expected": {
+    "product": "Accept Hosted",
+    "companions": [],
+    "integration": "Server calls getHostedPaymentPageRequest; page posts the token into an iframe with IFrameCommunicator",
+    "fields": [
+      "getHostedPaymentPageRequest",
+      "hostedPaymentIFrameCommunicatorUrl"
+    ],
+    "anet_refund_note": true,
+    "not_present": [
+      "CIM",
+      "ARB",
+      "Silent Post",
+      "Relay Response",
+      "ISV plugin"
+    ]
+  }
+}

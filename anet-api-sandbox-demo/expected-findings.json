@@ -1,0 +1,24 @@
+{
+  "$comment": "Expected findings for the ANET to VAS SMB MCP scanner. Scored by the MCP's sample test. Product names use the MCP vocabulary.",
+  "sample": "anet-api-sandbox-demo",
+  "merchant": "Harbor and Co.",
+  "expected": {
+    "product": "AIM",
+    "product_note": "JSON createTransactionRequest. The MCP files the direct Authorize.Net API under AIM.",
+    "companions": [],
+    "integration": "Server sends JSON createTransactionRequest with a raw creditCard",
+    "fields": [
+      "createTransactionRequest",
+      "creditCard",
+      "lineItems"
+    ],
+    "anet_refund_note": true,
+    "not_present": [
+      "CIM",
+      "ARB",
+      "Silent Post",
+      "Relay Response",
+      "ISV plugin"
+    ]
+  }
+}

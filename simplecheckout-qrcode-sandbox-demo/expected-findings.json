@@ -1,0 +1,22 @@
+{
+  "$comment": "Expected findings for the ANET to VAS SMB MCP scanner. Scored by the MCP's sample test. Product names use the MCP vocabulary.",
+  "sample": "simplecheckout-qrcode-sandbox-demo",
+  "merchant": "Harbor and Co.",
+  "expected": {
+    "product": "Simple Checkout",
+    "companions": [],
+    "integration": "QR code of the CatalogPayment.aspx?LinkId= payment link; no API credentials",
+    "fields": [
+      "LinkId",
+      "CatalogPayment.aspx"
+    ],
+    "anet_refund_note": true,
+    "not_present": [
+      "CIM",
+      "ARB",
+      "Silent Post",
+      "Relay Response",
+      "ISV plugin"
+    ]
+  }
+}

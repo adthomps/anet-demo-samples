@@ -1,0 +1,21 @@
+# Never commit sandbox credentials. Each folder keeps its own .dev.vars locally.
+.dev.vars
+.dev.vars.*
+!.dev.vars.example
+.env
+.env.*
+*.p12
+*.pem
+*.key
+
+# Per-folder installs and Wrangler state
+node_modules/
+.wrangler/
+worker-configuration.d.ts
+
+# Local artifacts
+dist/
+*.tar
+*.zip
+.DS_Store
+Thumbs.db

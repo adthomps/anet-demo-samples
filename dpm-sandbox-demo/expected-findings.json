@@ -1,0 +1,23 @@
+{
+  "$comment": "Expected findings for the ANET to VAS SMB MCP scanner. Scored by the MCP's sample test. Product names use the MCP vocabulary.",
+  "sample": "dpm-sandbox-demo",
+  "merchant": "Harbor and Co.",
+  "expected": {
+    "product": "DPM",
+    "companions": [],
+    "integration": "Server signs the fingerprint; browser posts card fields directly to transact.dll",
+    "fields": [
+      "x_fp_hash",
+      "x_card_num",
+      "x_line_item"
+    ],
+    "anet_refund_note": true,
+    "not_present": [
+      "CIM",
+      "ARB",
+      "Silent Post",
+      "Relay Response",
+      "ISV plugin"
+    ]
+  }
+}

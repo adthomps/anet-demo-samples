@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Harbor and Co. checkout</title>
+    <style>
+      :root { color-scheme: light; font-family: Georgia, "Times New Roman", serif; background: #f4f1ea; color: #1c1a16; }
+      body { margin: 0; }
+      main { width: min(52rem, calc(100vw - 2rem)); margin: 1.5rem auto; background: #fffdf8; border: 1px solid #d9d1c3; padding: 1.5rem; }
+      h1 { margin-top: 0; font-size: 1.7rem; }
+      .grid { display: grid; grid-template-columns: 1.1fr 0.9fr; gap: 1.5rem; }
+      label { display: block; margin: 0.55rem 0; }
+      input, select { font: inherit; width: 100%; box-sizing: border-box; padding: 0.4rem; }
+      .row { display: grid; grid-template-columns: 1fr 6rem 7rem; gap: 0.5rem; }
+      table { width: 100%; border-collapse: collapse; }
+      td, th { text-align: left; padding: 0.35rem 0; border-bottom: 1px solid #eee; }
+      td.num, th.num { text-align: right; }
+      button { font: inherit; background: #1c1a16; color: #fffdf8; border: 0; padding: 0.7rem 1rem; cursor: pointer; }
+      button:disabled { opacity: 0.5; }
+      .total { font-size: 1.3rem; font-weight: 700; }
+      @media (max-width: 800px) { .grid, .row { grid-template-columns: 1fr; } }
+    </style>
+  </head>
+  <body>
+    <main>
+      <p>Sandbox only. Card data is entered on Authorize.Net, not on this store.</p>
+      <h1>Harbor and Co. wholesale checkout</h1>
+      <p>SIM hosted payment. The store signs the order total, tax, freight, line items, and billing address. The shopper pays on the Authorize.Net sandbox form.</p>
+      <div class="grid">
+        <section>
+          <h2>Order</h2>
+          <table>
+            <thead><tr><th>Item</th><th class="num">Qty</th><th class="num">Amount</th></tr></thead>
+            <tbody id="lines"></tbody>
+          </table>
+          <p>Subtotal <span id="subtotal"></span> · Tax <span id="tax"></span> · Freight <span id="freight"></span></p>
+          <p class="total">Total due <span id="amount">…</span> USD</p>
+        </section>
+        <form id="checkout">
+          <h2>Bill and ship to</h2>
+          <label>Company <input name="company" value="Harbor and Co. receiving" /></label>
+          <div class="row">
+            <label>First name <input name="firstName" required value="Avery" /></label>
+            <label>Last name <input name="lastName" required value="Nguyen" /></label>
+          </div>
+          <label>Email <input name="email" type="email" required value="orders@example.com" /></label>
+          <label>Street <input name="address" required value="18 Pier Street" /></label>
+          <div class="row">
+            <label>City <input name="city" required value="Seattle" /></label>
+            <label>State <input name="state" required maxlength="2" value="WA" /></label>
+            <label>ZIP <input name="zip" required value="98101" /></label>
+          </div>
+          <label><input id="return-to-store" type="checkbox" /> Return the shopper to this store after payment</label>
+          <label>Receipt method
+            <select id="receipt-method">
+              <option value="POST">POST</option>
+              <option value="GET">GET</option>
+            </select>
+          </label>
+          <p>Leave the return unchecked for the Authorize.Net hosted receipt. If you check it, add this site's <code>/receipt</code> and <code>/cancelled</code> URLs in the sandbox Receipt Link list or the payment is rejected.</p>
+          <button type="submit">Continue to sandbox payment form</button>
+          <p id="status" role="status"></p>
+        </form>
+      </div>
+      <form id="sim-form" method="post" hidden></form>
+    </main>
+    <script>
+      const form = document.getElementById("checkout");
+      const status = document.getElementById("status");
+      const payForm = document.getElementById("sim-form");
+
+      fetch("/api/order")
+        .then((response) => response.json())
+        .then((order) => {
+          document.getElementById("lines").innerHTML = order.items
+            .map((item) => `<tr><td>${item.name}</td><td class="num">${item.quantity}</td><td class="num">${item.lineAmount}</td></tr>`)
+            .join("");
+          document.getElementById("subtotal").textContent = order.subtotal;
+          document.getElementById("tax").textContent = order.tax;
+          document.getElementById("freight").textContent = order.freight;
+          document.getElementById("amount").textContent = order.amount;
+        });
+
+      form.addEventListener("submit", async (event) => {
+        event.preventDefault();
+        const button = form.querySelector("button");
+        button.disabled = true;
+        status.textContent = "Signing the order.";
+        const data = Object.fromEntries(new FormData(form).entries());
+        data.returnToStore = document.getElementById("return-to-store").checked;
+        data.receiptMethod = document.getElementById("receipt-method").value;
+        try {
+          const response = await fetch("/api/sim-checkout", {
+            method: "POST",
+            headers: { "content-type": "application/json" },
+            body: JSON.stringify(data),
+          });
+          const body = await response.json();
+          if (!response.ok) throw new Error(body.error || "The store could not sign the order.");
+          payForm.action = body.action;
+          payForm.replaceChildren();
+          for (const field of body.fields) {
+            const input = document.createElement("input");
+            input.type = "hidden";
+            input.name = field.name;
+            input.value = field.value;
+            payForm.append(input);
+          }
+          status.textContent = `Opening the sandbox payment form for invoice ${body.invoice}.`;
+          payForm.submit();
+        } catch (error) {
+          status.textContent = error instanceof Error ? error.message : "Checkout failed.";
+          button.disabled = false;
+        }
+      });
+    </script>
+  </body>
+</html>

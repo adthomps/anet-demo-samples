@@ -1,0 +1,24 @@
+{
+  "$comment": "Expected findings for the ANET to VAS SMB MCP scanner. Scored by the MCP's sample test. Product names use the MCP vocabulary.",
+  "sample": "sim-sandbox-demo",
+  "merchant": "Harbor and Co.",
+  "expected": {
+    "product": "SIM",
+    "companions": [],
+    "integration": "Server signs x_fp_hash (HMAC-SHA512 Signature Key); browser posts to the hosted payment form",
+    "fields": [
+      "x_fp_hash",
+      "x_show_form",
+      "x_line_item",
+      "x_receipt_link_url"
+    ],
+    "anet_refund_note": true,
+    "not_present": [
+      "CIM",
+      "ARB",
+      "Silent Post",
+      "Relay Response",
+      "ISV plugin"
+    ]
+  }
+}

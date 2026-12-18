@@ -1,0 +1,184 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Harbor and Co. checkout · Accept Hosted</title>
+    <style>
+      :root { color-scheme: light; font-family: Georgia, "Times New Roman", serif; background: #f4f1ea; color: #1c1a16; }
+      body { margin: 0; }
+      main { width: min(52rem, calc(100vw - 2rem)); margin: 1.5rem auto; background: #fffdf8; border: 1px solid #d9d1c3; padding: 1.5rem; }
+      h1 { margin: 0 0 0.6rem; font-size: 1.7rem; }
+      h2 { font-size: 1.15rem; }
+      .fn { margin: 0 0 0.3rem; font-size: 0.8rem; letter-spacing: 0.06em; text-transform: uppercase; color: #8a806f; }
+      .intro { color: #4a443a; }
+      .grid { display: grid; grid-template-columns: 1.1fr 0.9fr; gap: 1.5rem; }
+      label { display: block; margin: 0.55rem 0; }
+      input { font: inherit; width: 100%; box-sizing: border-box; padding: 0.4rem; }
+      table { width: 100%; border-collapse: collapse; }
+      td, th { text-align: left; padding: 0.35rem 0; border-bottom: 1px solid #eee; }
+      td.num, th.num { text-align: right; }
+      button { font: inherit; background: #1c1a16; color: #fffdf8; border: 0; padding: 0.7rem 1rem; cursor: pointer; }
+      form button, .pay-wide { width: 100%; margin-top: 0.4rem; }
+      button:disabled { opacity: 0.5; cursor: wait; }
+      .total { font-size: 1.3rem; font-weight: 700; }
+      .paid { border-left: 4px solid #2f6b3a; padding: 0.5rem 0.8rem; background: #eef5ef; }
+      .declined { border-left: 4px solid #8a2f2f; padding: 0.5rem 0.8rem; background: #f7eded; }
+      details { margin-top: 0.8rem; color: #4a443a; }
+      pre { background: #f4f1ea; padding: 0.75rem; overflow: auto; font-size: 0.85rem; }
+      iframe { width: 100%; min-height: 34rem; border: 1px solid #d9d1c3; margin-top: 1rem; }
+      .sandbox { margin-top: 1.2rem; font-size: 0.85rem; color: #8a806f; }
+      @media (max-width: 800px) { .grid { grid-template-columns: 1fr; } }
+    </style>
+  </head>
+  <body>
+    <main>
+      <p class="fn">Accept Hosted · Authorize.Net sandbox</p>
+      <h1>Harbor and Co. wholesale checkout</h1>
+      <p class="intro">The card form below is hosted by Authorize.Net. The store asks for a form token with this order's total, line items, tax, freight, and billing address, and the form opens already filled in.</p>
+      <div class="grid">
+        <section>
+          <h2>Order</h2>
+          <table>
+            <thead><tr><th>Item</th><th class="num">Qty</th><th class="num">Amount</th></tr></thead>
+            <tbody id="lines"></tbody>
+          </table>
+          <p>Subtotal <span id="subtotal"></span> · Tax <span id="tax"></span> · Freight <span id="freight"></span></p>
+          <p class="total">Total due <span id="amount">…</span> USD</p>
+          <h2>Bill and ship to</h2>
+          <p id="customer"></p>
+        </section>
+        <div>
+          <h2>Payment</h2>
+          <p>Card details are entered in the secure Authorize.Net form, never on this store.</p>
+          <button id="pay-button" class="pay-wide" type="button" data-label="continue">Continue to secure payment</button>
+      <p id="status" role="status"></p>
+      <p id="outcome" hidden></p>
+      <details id="details" hidden><summary>Gateway response</summary><pre id="result"></pre></details>
+        </div>
+      </div>
+      <iframe id="hosted-frame" name="hosted_payment" title="Authorize.Net payment form" hidden></iframe>
+      <form id="token-form" method="post" target="hosted_payment" hidden></form>
+      <p class="sandbox">Sandbox only. Use an Authorize.Net test card. Run with <code>npx wrangler dev --local-protocol https</code> so the form can talk back to this page.</p>
+    </main>
+    <script>
+      const status = document.getElementById("status");
+      const result = document.getElementById("result");
+      const payButton = document.getElementById("pay-button");
+      let orderAmount = "";
+
+      function cell(text, className) {
+        const td = document.createElement("td");
+        td.textContent = text;
+        if (className) td.className = className;
+        return td;
+      }
+
+      fetch("/api/order")
+        .then((response) => response.json())
+        .then((order) => {
+          orderAmount = order.amount;
+          document.getElementById("lines").replaceChildren(
+            ...order.items.map((item) => {
+              const row = document.createElement("tr");
+              row.append(cell(item.name), cell(String(item.quantity), "num"), cell(item.lineAmount, "num"));
+              return row;
+            }),
+          );
+          document.getElementById("subtotal").textContent = order.subtotal;
+          document.getElementById("tax").textContent = order.tax;
+          document.getElementById("freight").textContent = order.freight;
+          document.getElementById("amount").textContent = order.amount;
+          const c = order.customer;
+          const who = document.getElementById("customer");
+          who.replaceChildren(
+            `${c.firstName} ${c.lastName} · ${c.email}`,
+            document.createElement("br"),
+            c.company,
+            document.createElement("br"),
+            `${c.address}, ${c.city} ${c.state} ${c.zip}`,
+          );
+          if (payButton.dataset.label === "pay") payButton.textContent = `Pay ${order.amount}`;
+        })
+        .catch(() => {
+          status.textContent = "The order could not be loaded.";
+        });
+
+      function showOutcome(payload) {
+        const outcome = document.getElementById("outcome");
+        outcome.hidden = false;
+        const approved = payload.ok === true || payload.responseCode === "1";
+        outcome.className = approved ? "paid" : "declined";
+        outcome.textContent = approved
+          ? `Paid ${payload.amount || orderAmount} USD. Invoice ${payload.invoice || "on file"}${payload.transId ? `, transaction ${payload.transId}` : ""}.`
+          : `Not approved${payload.responseReasonDescription || payload.responseReasonText ? `: ${payload.responseReasonDescription || payload.responseReasonText}` : "."}`;
+        result.textContent = JSON.stringify(payload, null, 2);
+        document.getElementById("details").hidden = false;
+      }
+
+      const tokenForm = document.getElementById("token-form");
+      const frame = document.getElementById("hosted-frame");
+
+      window.CommunicationHandler = {
+        onReceiveCommunication(query) {
+          const raw = String(query?.qstr || "");
+          const params = new URLSearchParams(raw.startsWith("?") ? raw : `?${raw}`);
+          const action = params.get("action") || "";
+          if (action === "resizeWindow") {
+            const height = Number(params.get("height"));
+            if (height > 0) frame.style.height = `${height + 40}px`;
+            return;
+          }
+          if (action === "cancel") {
+            status.textContent = "Payment cancelled. The order is still open.";
+            frame.hidden = true;
+            payButton.disabled = false;
+            return;
+          }
+          if (action !== "transactResponse") return;
+          let response = {};
+          try {
+            response = JSON.parse(params.get("response") || "{}");
+          } catch {
+            response = {};
+          }
+          status.textContent = "";
+          frame.hidden = true;
+          showOutcome({
+            responseCode: response.responseCode || "",
+            transId: response.transId || "",
+            invoice: response.orderInvoiceNumber || tokenForm.dataset.invoice || "",
+            amount: response.totalAmount || orderAmount,
+          });
+          payButton.disabled = response.responseCode === "1";
+        },
+      };
+
+      payButton.addEventListener("click", async () => {
+        payButton.disabled = true;
+        status.textContent = "Opening the secure payment form.";
+        document.getElementById("outcome").hidden = true;
+        try {
+          const response = await fetch("/api/hosted-token", { method: "POST" });
+          const body = await response.json();
+          if (!response.ok) throw new Error(body.error || "The payment form could not be opened.");
+          tokenForm.action = body.action;
+          tokenForm.dataset.invoice = body.invoice || "";
+          tokenForm.replaceChildren();
+          const input = document.createElement("input");
+          input.type = "hidden";
+          input.name = "token";
+          input.value = body.token;
+          tokenForm.append(input);
+          frame.hidden = false;
+          status.textContent = `Invoice ${body.invoice}. Enter the card in the form below.`;
+          tokenForm.submit();
+          frame.scrollIntoView({ behavior: "smooth", block: "start" });
+        } catch (error) {
+          status.textContent = error instanceof Error ? error.message : "The payment form could not be opened.";
+          payButton.disabled = false;
+        }
+      });
+    </script>
+  </body>
+</html>
