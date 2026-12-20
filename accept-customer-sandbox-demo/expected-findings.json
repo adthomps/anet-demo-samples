@@ -12,6 +12,7 @@
     ],
     "cim_arb_ack": true,
     "integration": "Server calls getHostedProfilePageRequest for an existing customer profile; no charge",
+    "scan": "Account HTML is merchant chrome. Score CIM from getHostedProfilePageRequest and customerProfileId. This folder does not charge.",
     "fields": [
       "getHostedProfilePageRequest",
       "customerProfileId"

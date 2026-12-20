@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Checkout problem · Harbor and Co.</title>
+    <link rel="stylesheet" href="/store.css" />
+  </head>
+  <body>
+    <div id="site-header"></div>
+    <main class="wrap">
+      <h1>Checkout problem</h1>
+      <p class="banner bad" id="message">The order could not be completed.</p>
+      <p><a class="button" id="primary-link" href="/checkout">Return to checkout</a> <a class="button quiet" href="/cart">View cart</a></p>
+    </main>
+    <div id="site-footer"></div>
+    <script src="/store.js"></script>
+    <script>
+      HarborStore.mountChrome("checkout");
+      const reason = new URLSearchParams(location.search).get("reason");
+      const messages = {
+        empty: "Your cart is empty, so checkout cannot start.",
+        declined: "The card was not approved. You can try another sandbox test card.",
+        cancelled: "Payment was cancelled. The cart is still saved.",
+        config: "This store is missing sandbox payment settings.",
+        payment: "The payment could not be sent.",
+      };
+      if (reason && messages[reason]) document.getElementById("message").textContent = messages[reason];
+      if (reason === "empty") {
+        const link = document.getElementById("primary-link");
+        link.href = "/";
+        link.textContent = "Continue shopping";
+      }
+    </script>
+  </body>
+</html>

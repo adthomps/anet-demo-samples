@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Checkout · Harbor and Co.</title>
+    <link rel="stylesheet" href="/store.css" />
+  </head>
+  <body>
+    <div id="site-header"></div>
+    <main class="wrap">
+      <h1>Checkout</h1>
+      <p class="lede">Card details are entered on the secure payment form. This store never sees the card number.</p>
+      <p id="status" role="status"></p>
+      <div class="layout">
+        <section class="card">
+          <h2>Order summary</h2>
+          <table>
+            <thead><tr><th>Item</th><th class="num">Qty</th><th class="num">Amount</th></tr></thead>
+            <tbody id="lines"></tbody>
+          </table>
+          <p>Subtotal <span id="subtotal"></span> · Tax <span id="tax"></span> · Freight <span id="freight"></span></p>
+          <p class="price">Total due <span id="amount">…</span> USD</p>
+        </section>
+        <div class="card">
+          <form id="address-form">
+          <h2>Bill and ship to</h2>
+          <label>Company <input name="company" value="Harbor and Co. receiving" /></label>
+          <div class="row">
+            <label>First name <input name="firstName" required value="Avery" /></label>
+            <label>Last name <input name="lastName" required value="Nguyen" /></label>
+          </div>
+          <label>Email <input name="email" type="email" required value="orders@example.com" /></label>
+          <label>Street <input name="address" required value="18 Pier Street" /></label>
+          <div class="row">
+            <label>City <input name="city" required value="Seattle" /></label>
+            <label>State <input name="state" required maxlength="2" value="WA" /></label>
+            <label>ZIP <input name="zip" required value="98101" /></label>
+          </div>
+            <button id="pay-button" type="submit">Continue to secure payment</button>
+          </form>
+          <iframe id="hosted-frame" name="hosted_payment" title="Authorize.Net payment form" hidden></iframe>
+          <form id="token-form" method="post" target="hosted_payment" hidden></form>
+        </div>
+      </div>
+    </main>
+    <div id="site-footer"></div>
+    <script src="/store.js"></script>
+    <script>
+      HarborStore.mountChrome("checkout");
+      let quote;
+      async function loadCheckout() {
+        quote = await HarborStore.quoteCart();
+        if (quote.empty) {
+          location.replace("/error?reason=empty");
+          return false;
+        }
+        document.getElementById("lines").replaceChildren(...quote.items.map((item) => {
+          const row = document.createElement("tr");
+          row.innerHTML = "<td>" + item.name + "</td><td class=\"num\">" + item.quantity + "</td><td class=\"num\">" + item.lineAmount + "</td>";
+          return row;
+        }));
+        document.getElementById("subtotal").textContent = quote.subtotal;
+        document.getElementById("tax").textContent = quote.tax;
+        document.getElementById("freight").textContent = quote.freight;
+        document.getElementById("amount").textContent = quote.amount;
+        return true;
+      }
+      function customerFrom(form) {
+        return {
+          company: form.company.value,
+          firstName: form.firstName.value,
+          lastName: form.lastName.value,
+          email: form.email.value,
+          address: form.address.value,
+          city: form.city.value,
+          state: form.state.value,
+          zip: form.zip.value,
+        };
+      }
+      loadCheckout().catch((error) => {
+        document.getElementById("status").textContent = error.message;
+      });
+      const form = document.getElementById("address-form");
+      const tokenForm = document.getElementById("token-form");
+      const frame = document.getElementById("hosted-frame");
+      window.CommunicationHandler = {
+        onReceiveCommunication(query) {
+          const raw = String(query?.qstr || "");
+          const params = new URLSearchParams(raw.startsWith("?") ? raw : "?" + raw);
+          const action = params.get("action") || "";
+          if (action === "resizeWindow") {
+            const height = Number(params.get("height"));
+            if (height > 0) frame.style.height = height + 40 + "px";
+            return;
+          }
+          if (action === "cancel") {
+            location.href = "/error?reason=cancelled";
+            return;
+          }
+          if (action !== "transactResponse") return;
+          let response = {};
+          try { response = JSON.parse(params.get("response") || "{}"); } catch { response = {}; }
+          HarborStore.saveReceipt({
+            ok: response.responseCode === "1",
+            invoice: response.orderInvoiceNumber || tokenForm.dataset.invoice || "",
+            amount: response.totalAmount || (quote && quote.amount) || "",
+            transId: response.transId || "",
+            email: form.email.value,
+          });
+          location.href = response.responseCode === "1" ? "/confirmation" : "/error?reason=declined";
+        },
+      };
+      form.addEventListener("submit", async (event) => {
+        event.preventDefault();
+        const status = document.getElementById("status");
+        const payButton = document.getElementById("pay-button");
+        payButton.disabled = true;
+        status.textContent = "Opening the secure payment form.";
+        try {
+          const response = await fetch("/api/hosted-token", {
+            method: "POST",
+            headers: { "content-type": "application/json" },
+            body: JSON.stringify({ ...customerFrom(form), items: HarborStore.readCart() }),
+          });
+          const body = await response.json();
+          if (!response.ok) throw new Error(body.error || "The payment form could not be opened.");
+          tokenForm.action = body.action;
+          tokenForm.dataset.invoice = body.invoice || "";
+          tokenForm.replaceChildren();
+          const input = document.createElement("input");
+          input.type = "hidden";
+          input.name = "token";
+          input.value = body.token;
+          tokenForm.append(input);
+          frame.hidden = false;
+          status.textContent = "Enter the card in the form below.";
+          tokenForm.submit();
+        } catch (error) {
+          status.textContent = error instanceof Error ? error.message : "The payment form could not be opened.";
+          payButton.disabled = false;
+        }
+      });
+    </script>
+  </body>
+</html>

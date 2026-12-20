@@ -6,6 +6,7 @@
     "product": "DPM",
     "companions": [],
     "integration": "Server signs the fingerprint; browser posts card fields directly to transact.dll",
+    "scan": "Shop HTML is merchant chrome. Score DPM from x_fp_hash plus x_card_num on the checkout page.",
     "fields": [
       "x_fp_hash",
       "x_card_num",

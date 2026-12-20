@@ -60,3 +60,9 @@ test("the hosted token carries the full order and a Pay 37.94 button", async () 
   assert.equal(body.token, "tok");
   assert.match(body.invoice, /^HC\d{8}$/);
 });
+
+test("the catalog route lists Harbor and Co. products", async () => {
+  const catalog = await (await worker.fetch(new Request("https://local/api/catalog"), env)).json();
+  assert.equal(catalog.merchant, "Harbor and Co.");
+  assert.equal(catalog.products[0].id, "notes");
+});

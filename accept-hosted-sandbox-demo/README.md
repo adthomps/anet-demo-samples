@@ -6,7 +6,7 @@ Authorize.Net requires the iframe communicator page to be **https**. Use the loc
 
 ## The order
 
-The page is Harbor and Co. taking one wholesale order, the same one as SIM, DPM, and Avery's account page: Avery Nguyen, orders@example.com, Harbor and Co. receiving, 18 Pier Street, Seattle WA 98101. Field notes 3 × 8.00 and kraft mailers 1 × 6.50 come to 30.50, tax at 8% is 2.44, freight is 5.00, and the total is **37.94 USD** with an invoice that starts with `HC`. The form token request carries the same order, line items, tax, freight, and address, so the hosted form opens filled in. `hostedPaymentButtonOptions` sets the form's button to **Pay 37.94** and `hostedPaymentOrderOptions` shows the Harbor and Co. order on the form. The order lives in `src/order.js`, which is a copy in each folder so this demo runs on its own. `DEMO_AMOUNT` is no longer used. `npm test` checks the total and the request sent to the gateway with a stubbed network call.
+The site is a Harbor and Co. shop: catalog, product, cart, checkout, confirmation, and error pages. Add field notes × 3 and kraft mailers × 1 to match the recorded wholesale order at **37.94 USD**. The form token request carries the cart, line items, tax, freight, and address. `hostedPaymentButtonOptions` sets the form's button to **Pay** plus the cart total and `hostedPaymentOrderOptions` shows the Harbor and Co. order on the form. The catalog lives in `src/order.js`. `npm test` checks the default 37.94 request with a stubbed network call.
 
 
 Secrets, from the sandbox Merchant Interface **API Credentials & Keys**:
@@ -46,8 +46,8 @@ npx wrangler dev --local-protocol https
 
 5. Open the `https://localhost` or `https://127.0.0.1` URL Wrangler prints (usually port `8787`). Accept the certificate warning. If port `8787` is taken, stop the other demo or add `--port 8788`.
 6. Open `/api/health` on that same origin. `secretsConfigured` must be `true`.
-7. Choose **Continue to secure payment**. The Authorize.Net payment form loads in the iframe below the order. Complete it with a sandbox test card and choose **Pay 37.94** in the form.
-8. The page shows a paid line with the invoice and transaction id. Confirm the sale in the sandbox merchant interface.
+7. Add items to the cart, open **Checkout**, and choose **Continue to secure payment**. The Authorize.Net payment form loads in the iframe. Complete it with a sandbox test card.
+8. An approved sale opens the confirmation page with the invoice and transaction id. Confirm the sale in the sandbox merchant interface.
 
 Plain `npx wrangler dev` (http) can still request a token, but the hosted form's communicator will not accept an `http://` page. Use the HTTPS command for the full iframe.
 

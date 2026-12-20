@@ -6,6 +6,7 @@
     "product": "Accept Hosted",
     "companions": [],
     "integration": "Server calls getHostedPaymentPageRequest; page posts the token into an iframe with IFrameCommunicator",
+    "scan": "Shop HTML is merchant chrome. Score Accept Hosted from getHostedPaymentPageRequest, hostedPaymentIFrameCommunicatorUrl, and IFrameCommunicator.html.",
     "fields": [
       "getHostedPaymentPageRequest",
       "hostedPaymentIFrameCommunicatorUrl"

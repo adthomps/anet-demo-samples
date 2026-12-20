@@ -65,3 +65,9 @@ test("the JSON charge sends the full order in schema order", async () => {
   assert.equal(body.ok, true);
   assert.equal(body.amount, "37.94");
 });
+
+test("the catalog route lists Harbor and Co. products", async () => {
+  const catalog = await (await worker.fetch(new Request("http://local/api/catalog"), env)).json();
+  assert.equal(catalog.merchant, "Harbor and Co.");
+  assert.equal(catalog.products[0].id, "notes");
+});

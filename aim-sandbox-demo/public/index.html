@@ -3,147 +3,44 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>Harbor and Co. checkout · AIM</title>
-    <style>
-      :root { color-scheme: light; font-family: Georgia, "Times New Roman", serif; background: #f4f1ea; color: #1c1a16; }
-      body { margin: 0; }
-      main { width: min(52rem, calc(100vw - 2rem)); margin: 1.5rem auto; background: #fffdf8; border: 1px solid #d9d1c3; padding: 1.5rem; }
-      h1 { margin: 0 0 0.6rem; font-size: 1.7rem; }
-      h2 { font-size: 1.15rem; }
-      .fn { margin: 0 0 0.3rem; font-size: 0.8rem; letter-spacing: 0.06em; text-transform: uppercase; color: #8a806f; }
-      .intro { color: #4a443a; }
-      .grid { display: grid; grid-template-columns: 1.1fr 0.9fr; gap: 1.5rem; }
-      label { display: block; margin: 0.55rem 0; }
-      input { font: inherit; width: 100%; box-sizing: border-box; padding: 0.4rem; }
-      table { width: 100%; border-collapse: collapse; }
-      td, th { text-align: left; padding: 0.35rem 0; border-bottom: 1px solid #eee; }
-      td.num, th.num { text-align: right; }
-      button { font: inherit; background: #1c1a16; color: #fffdf8; border: 0; padding: 0.7rem 1rem; cursor: pointer; }
-      form button, .pay-wide { width: 100%; margin-top: 0.4rem; }
-      button:disabled { opacity: 0.5; cursor: wait; }
-      .total { font-size: 1.3rem; font-weight: 700; }
-      .paid { border-left: 4px solid #2f6b3a; padding: 0.5rem 0.8rem; background: #eef5ef; }
-      .declined { border-left: 4px solid #8a2f2f; padding: 0.5rem 0.8rem; background: #f7eded; }
-      details { margin-top: 0.8rem; color: #4a443a; }
-      pre { background: #f4f1ea; padding: 0.75rem; overflow: auto; font-size: 0.85rem; }
-      iframe { width: 100%; min-height: 34rem; border: 1px solid #d9d1c3; margin-top: 1rem; }
-      .sandbox { margin-top: 1.2rem; font-size: 0.85rem; color: #8a806f; }
-      @media (max-width: 800px) { .grid { grid-template-columns: 1fr; } }
-    </style>
+    <title>Shop · Harbor and Co.</title>
+    <link rel="stylesheet" href="/store.css" />
   </head>
   <body>
-    <main>
-      <p class="fn">AIM · Authorize.Net sandbox</p>
-      <h1>Harbor and Co. wholesale checkout</h1>
-      <p class="intro">Enter the card for this order. The store posts one AIM sale for the full total, with the line items, tax, freight, and billing address.</p>
-      <div class="grid">
-        <section>
-          <h2>Order</h2>
-          <table>
-            <thead><tr><th>Item</th><th class="num">Qty</th><th class="num">Amount</th></tr></thead>
-            <tbody id="lines"></tbody>
-          </table>
-          <p>Subtotal <span id="subtotal"></span> · Tax <span id="tax"></span> · Freight <span id="freight"></span></p>
-          <p class="total">Total due <span id="amount">…</span> USD</p>
-          <h2>Bill and ship to</h2>
-          <p id="customer"></p>
-        </section>
-        <div>
-          <form id="pay-form">
-            <h2>Card</h2>
-          <label>Card number <input name="cardNumber" autocomplete="cc-number" inputmode="numeric" required /></label>
-          <label>Expiration (MMYY) <input name="expiration" placeholder="1228" required /></label>
-          <label>Card code <input name="cardCode" autocomplete="cc-csc" inputmode="numeric" required /></label>
-          <button id="pay-button" type="submit" data-label="pay">Pay 37.94</button>
-          </form>
-      <p id="status" role="status"></p>
-      <p id="outcome" hidden></p>
-      <details id="details" hidden><summary>Gateway response</summary><pre id="result"></pre></details>
-        </div>
-      </div>
-      <p class="sandbox">Sandbox only. Use an Authorize.Net test card. The card goes to this store's local Worker, which posts the AIM sale to test.authorize.net.</p>
+    <div id="site-header"></div>
+    <main class="wrap">
+      <section class="hero">
+        <h1>Wholesale paper goods</h1>
+        <p class="lede">Field notes, mailers, and packing supplies for shops and studios. Add items to the cart, then check out. Tax is 8 percent and freight is 5.00 USD on every order.</p>
+        <p id="status" role="status"></p>
+        <div id="catalog" class="grid"></div>
+      </section>
     </main>
+    <div id="site-footer"></div>
+    <script src="/store.js"></script>
     <script>
-      const status = document.getElementById("status");
-      const result = document.getElementById("result");
-      const payButton = document.getElementById("pay-button");
-      let orderAmount = "";
-
-      function cell(text, className) {
-        const td = document.createElement("td");
-        td.textContent = text;
-        if (className) td.className = className;
-        return td;
-      }
-
-      fetch("/api/order")
-        .then((response) => response.json())
-        .then((order) => {
-          orderAmount = order.amount;
-          document.getElementById("lines").replaceChildren(
-            ...order.items.map((item) => {
-              const row = document.createElement("tr");
-              row.append(cell(item.name), cell(String(item.quantity), "num"), cell(item.lineAmount, "num"));
-              return row;
-            }),
-          );
-          document.getElementById("subtotal").textContent = order.subtotal;
-          document.getElementById("tax").textContent = order.tax;
-          document.getElementById("freight").textContent = order.freight;
-          document.getElementById("amount").textContent = order.amount;
-          const c = order.customer;
-          const who = document.getElementById("customer");
-          who.replaceChildren(
-            `${c.firstName} ${c.lastName} · ${c.email}`,
-            document.createElement("br"),
-            c.company,
-            document.createElement("br"),
-            `${c.address}, ${c.city} ${c.state} ${c.zip}`,
-          );
-          if (payButton.dataset.label === "pay") payButton.textContent = `Pay ${order.amount}`;
+      HarborStore.mountChrome("shop");
+      HarborStore.loadCatalog()
+        .then((catalog) => {
+          const host = document.getElementById("catalog");
+          host.replaceChildren(...catalog.products.map((product) => {
+            const card = document.createElement("article");
+            card.className = "card";
+            card.innerHTML = `<p class="muted">${product.sku}</p><h2><a href="/product?id=${product.id}">${product.name}</a></h2><p>${product.description}</p><p class="price">${product.unitAmount} USD</p>`;
+            const button = document.createElement("button");
+            button.type = "button";
+            button.textContent = "Add to cart";
+            button.addEventListener("click", () => {
+              HarborStore.addToCart(product.id, 1);
+              document.getElementById("status").textContent = product.name + " added to the cart.";
+            });
+            card.append(button);
+            return card;
+          }));
         })
-        .catch(() => {
-          status.textContent = "The order could not be loaded.";
+        .catch((error) => {
+          document.getElementById("status").textContent = error.message;
         });
-
-      function showOutcome(payload) {
-        const outcome = document.getElementById("outcome");
-        outcome.hidden = false;
-        const approved = payload.ok === true || payload.responseCode === "1";
-        outcome.className = approved ? "paid" : "declined";
-        outcome.textContent = approved
-          ? `Paid ${payload.amount || orderAmount} USD. Invoice ${payload.invoice || "on file"}${payload.transId ? `, transaction ${payload.transId}` : ""}.`
-          : `Not approved${payload.responseReasonDescription || payload.responseReasonText ? `: ${payload.responseReasonDescription || payload.responseReasonText}` : "."}`;
-        result.textContent = JSON.stringify(payload, null, 2);
-        document.getElementById("details").hidden = false;
-      }
-
-      const form = document.getElementById("pay-form");
-      form.addEventListener("submit", async (event) => {
-        event.preventDefault();
-        status.textContent = "Sending the payment.";
-        document.getElementById("outcome").hidden = true;
-        payButton.disabled = true;
-        try {
-          const response = await fetch("/api/aim-sale", {
-            method: "POST",
-            headers: { "content-type": "application/json" },
-            body: JSON.stringify({
-              cardNumber: form.cardNumber.value,
-              expiration: form.expiration.value,
-              cardCode: form.cardCode.value,
-            }),
-          });
-          const payload = await response.json();
-          if (!response.ok) throw new Error(payload.error || "The payment did not go through.");
-          status.textContent = "";
-          showOutcome(payload);
-        } catch (error) {
-          status.textContent = error instanceof Error ? error.message : "The payment did not go through.";
-        } finally {
-          payButton.disabled = false;
-        }
-      });
     </script>
   </body>
 </html>

@@ -49,7 +49,7 @@ npx wrangler dev
 
 4. Open the `http://localhost` or `http://127.0.0.1` URL Wrangler prints (usually port `8787`). If that port is already in use, stop the other demo or run `npx wrangler dev --port 8788`.
 5. Open `/api/health` on that same origin. `secretsConfigured` must be `true`.
-6. The page is a Harbor and Co. wholesale checkout: two line items, 8 percent tax, freight, and a bill-to address. The signed total is **37.94** USD. Finish the hosted form with an Authorize.Net sandbox test card.
+6. The site is a Harbor and Co. shop: catalog, cart, and checkout. Add field notes × 3 and kraft mailers × 1 for the recorded **37.94** USD cart, then continue to the hosted form and pay with an Authorize.Net sandbox test card.
 7. Confirm the sale in the Authorize.Net sandbox merchant interface.
 
 Leave **Return the shopper to this store** unchecked unless this origin's `/receipt` and `/cancelled` URLs are on the sandbox Receipt Link list. Checked, the form sets `x_receipt_link_method` to GET or POST. Unchecked, Authorize.Net shows its own receipt.

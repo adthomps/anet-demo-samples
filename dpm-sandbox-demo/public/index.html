@@ -3,140 +3,44 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>Harbor and Co. direct checkout</title>
-    <style>
-      :root { color-scheme: light; font-family: Georgia, "Times New Roman", serif; background: #f4f1ea; color: #1c1a16; }
-      body { margin: 0; }
-      main { width: min(52rem, calc(100vw - 2rem)); margin: 1.5rem auto; background: #fffdf8; border: 1px solid #d9d1c3; padding: 1.5rem; }
-      h1 { margin-top: 0; font-size: 1.7rem; }
-      .grid { display: grid; grid-template-columns: 1.1fr 0.9fr; gap: 1.5rem; }
-      label { display: block; margin: 0.55rem 0; }
-      input, select { font: inherit; width: 100%; box-sizing: border-box; padding: 0.4rem; }
-      .row { display: grid; grid-template-columns: 1fr 6rem 7rem; gap: 0.5rem; }
-      table { width: 100%; border-collapse: collapse; }
-      td, th { text-align: left; padding: 0.35rem 0; border-bottom: 1px solid #eee; }
-      td.num, th.num { text-align: right; }
-      button { font: inherit; background: #1c1a16; color: #fffdf8; border: 0; padding: 0.7rem 1rem; cursor: pointer; }
-      button:disabled { opacity: 0.5; }
-      .total { font-size: 1.3rem; font-weight: 700; }
-      fieldset { border: 1px solid #d9d1c3; margin: 0.8rem 0; }
-      @media (max-width: 800px) { .grid, .row { grid-template-columns: 1fr; } }
-    </style>
+    <title>Shop · Harbor and Co.</title>
+    <link rel="stylesheet" href="/store.css" />
   </head>
   <body>
-    <main>
-      <p>Sandbox only. The card is posted from this page to Authorize.Net. This store never receives the card number.</p>
-      <h1>Harbor and Co. direct post checkout</h1>
-      <p>DPM. The store signs the same wholesale order as the SIM demo. Card fields stay in the browser and ride along on the gateway post.</p>
-      <div class="grid">
-        <section>
-          <h2>Order</h2>
-          <table>
-            <thead><tr><th>Item</th><th class="num">Qty</th><th class="num">Amount</th></tr></thead>
-            <tbody id="lines"></tbody>
-          </table>
-          <p>Subtotal <span id="subtotal"></span> · Tax <span id="tax"></span> · Freight <span id="freight"></span></p>
-          <p class="total">Total due <span id="amount">…</span> USD</p>
-        </section>
-        <form id="checkout">
-          <h2>Bill and ship to</h2>
-          <label>Company <input name="company" value="Harbor and Co. receiving" /></label>
-          <div class="row">
-            <label>First name <input name="firstName" required value="Avery" /></label>
-            <label>Last name <input name="lastName" required value="Nguyen" /></label>
-          </div>
-          <label>Email <input name="email" type="email" required value="orders@example.com" /></label>
-          <label>Street <input name="address" required value="18 Pier Street" /></label>
-          <div class="row">
-            <label>City <input name="city" required value="Seattle" /></label>
-            <label>State <input name="state" required maxlength="2" value="WA" /></label>
-            <label>ZIP <input name="zip" required value="98101" /></label>
-          </div>
-          <fieldset>
-            <legend>Card, posted only to Authorize.Net</legend>
-            <label>Card number <input name="x_card_num" autocomplete="cc-number" inputmode="numeric" required /></label>
-            <label>Expiration (MMYY) <input name="x_exp_date" placeholder="1228" required /></label>
-            <label>Card code <input name="x_card_code" autocomplete="cc-csc" inputmode="numeric" required /></label>
-          </fieldset>
-          <label><input id="return-to-store" type="checkbox" /> Return the shopper to this store after payment</label>
-          <label>Receipt method
-            <select id="receipt-method">
-              <option value="POST">POST</option>
-              <option value="GET">GET</option>
-            </select>
-          </label>
-          <p>Leave the return unchecked unless <code>/receipt</code> and <code>/cancelled</code> are on the sandbox Receipt Link list.</p>
-          <button type="submit">Pay sandbox order</button>
-          <p id="status" role="status"></p>
-        </form>
-      </div>
-      <form id="gateway-form" method="post" hidden></form>
+    <div id="site-header"></div>
+    <main class="wrap">
+      <section class="hero">
+        <h1>Wholesale paper goods</h1>
+        <p class="lede">Field notes, mailers, and packing supplies for shops and studios. Add items to the cart, then check out. Tax is 8 percent and freight is 5.00 USD on every order.</p>
+        <p id="status" role="status"></p>
+        <div id="catalog" class="grid"></div>
+      </section>
     </main>
+    <div id="site-footer"></div>
+    <script src="/store.js"></script>
     <script>
-      const form = document.getElementById("checkout");
-      const status = document.getElementById("status");
-      const gatewayForm = document.getElementById("gateway-form");
-
-      fetch("/api/order")
-        .then((response) => response.json())
-        .then((order) => {
-          document.getElementById("lines").innerHTML = order.items
-            .map((item) => `<tr><td>${item.name}</td><td class="num">${item.quantity}</td><td class="num">${item.lineAmount}</td></tr>`)
-            .join("");
-          document.getElementById("subtotal").textContent = order.subtotal;
-          document.getElementById("tax").textContent = order.tax;
-          document.getElementById("freight").textContent = order.freight;
-          document.getElementById("amount").textContent = order.amount;
+      HarborStore.mountChrome("shop");
+      HarborStore.loadCatalog()
+        .then((catalog) => {
+          const host = document.getElementById("catalog");
+          host.replaceChildren(...catalog.products.map((product) => {
+            const card = document.createElement("article");
+            card.className = "card";
+            card.innerHTML = `<p class="muted">${product.sku}</p><h2><a href="/product?id=${product.id}">${product.name}</a></h2><p>${product.description}</p><p class="price">${product.unitAmount} USD</p>`;
+            const button = document.createElement("button");
+            button.type = "button";
+            button.textContent = "Add to cart";
+            button.addEventListener("click", () => {
+              HarborStore.addToCart(product.id, 1);
+              document.getElementById("status").textContent = product.name + " added to the cart.";
+            });
+            card.append(button);
+            return card;
+          }));
+        })
+        .catch((error) => {
+          document.getElementById("status").textContent = error.message;
         });
-
-      form.addEventListener("submit", async (event) => {
-        event.preventDefault();
-        const button = form.querySelector("button");
-        button.disabled = true;
-        status.textContent = "Signing the order.";
-        const data = {
-          company: form.company.value,
-          firstName: form.firstName.value,
-          lastName: form.lastName.value,
-          email: form.email.value,
-          address: form.address.value,
-          city: form.city.value,
-          state: form.state.value,
-          zip: form.zip.value,
-          returnToStore: document.getElementById("return-to-store").checked,
-          receiptMethod: document.getElementById("receipt-method").value,
-        };
-        try {
-          const response = await fetch("/api/dpm-fingerprint", {
-            method: "POST",
-            headers: { "content-type": "application/json" },
-            body: JSON.stringify(data),
-          });
-          const body = await response.json();
-          if (!response.ok) throw new Error(body.error || "The store could not sign the order.");
-          gatewayForm.action = body.action;
-          gatewayForm.replaceChildren();
-          for (const field of body.fields) {
-            const input = document.createElement("input");
-            input.type = "hidden";
-            input.name = field.name;
-            input.value = field.value;
-            gatewayForm.append(input);
-          }
-          for (const name of ["x_card_num", "x_exp_date", "x_card_code"]) {
-            const input = document.createElement("input");
-            input.type = "hidden";
-            input.name = name;
-            input.value = form.elements[name].value.trim();
-            gatewayForm.append(input);
-          }
-          status.textContent = `Posting invoice ${body.invoice} to the sandbox gateway.`;
-          gatewayForm.submit();
-        } catch (error) {
-          status.textContent = error instanceof Error ? error.message : "Checkout failed.";
-          button.disabled = false;
-        }
-      });
     </script>
   </body>
 </html>

@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Checkout · Harbor and Co.</title>
+    <link rel="stylesheet" href="/store.css" />
+  </head>
+  <body>
+    <div id="site-header"></div>
+    <main class="wrap">
+      <h1>Checkout</h1>
+      <p class="lede">Enter your card to pay for this order.</p>
+      <p id="status" role="status"></p>
+      <div class="layout">
+        <section class="card">
+          <h2>Order summary</h2>
+          <table>
+            <thead><tr><th>Item</th><th class="num">Qty</th><th class="num">Amount</th></tr></thead>
+            <tbody id="lines"></tbody>
+          </table>
+          <p>Subtotal <span id="subtotal"></span> · Tax <span id="tax"></span> · Freight <span id="freight"></span></p>
+          <p class="price">Total due <span id="amount">…</span> USD</p>
+        </section>
+        <div class="card">
+          <form id="pay-form">
+          <h2>Bill and ship to</h2>
+          <label>Company <input name="company" value="Harbor and Co. receiving" /></label>
+          <div class="row">
+            <label>First name <input name="firstName" required value="Avery" /></label>
+            <label>Last name <input name="lastName" required value="Nguyen" /></label>
+          </div>
+          <label>Email <input name="email" type="email" required value="orders@example.com" /></label>
+          <label>Street <input name="address" required value="18 Pier Street" /></label>
+          <div class="row">
+            <label>City <input name="city" required value="Seattle" /></label>
+            <label>State <input name="state" required maxlength="2" value="WA" /></label>
+            <label>ZIP <input name="zip" required value="98101" /></label>
+          </div>
+            <h2>Card</h2>
+            <label>Card number <input name="cardNumber" autocomplete="cc-number" inputmode="numeric" required /></label>
+            <label>Expiration (MMYY) <input name="expiration" placeholder="1228" required /></label>
+            <label>Card code <input name="cardCode" autocomplete="cc-csc" inputmode="numeric" required /></label>
+            <button id="pay-button" type="submit">Pay now</button>
+          </form>
+        </div>
+      </div>
+    </main>
+    <div id="site-footer"></div>
+    <script src="/store.js"></script>
+    <script>
+      HarborStore.mountChrome("checkout");
+      let quote;
+      async function loadCheckout() {
+        quote = await HarborStore.quoteCart();
+        if (quote.empty) {
+          location.replace("/error?reason=empty");
+          return false;
+        }
+        document.getElementById("lines").replaceChildren(...quote.items.map((item) => {
+          const row = document.createElement("tr");
+          row.innerHTML = "<td>" + item.name + "</td><td class=\"num\">" + item.quantity + "</td><td class=\"num\">" + item.lineAmount + "</td>";
+          return row;
+        }));
+        document.getElementById("subtotal").textContent = quote.subtotal;
+        document.getElementById("tax").textContent = quote.tax;
+        document.getElementById("freight").textContent = quote.freight;
+        document.getElementById("amount").textContent = quote.amount;
+        return true;
+      }
+      function customerFrom(form) {
+        return {
+          company: form.company.value,
+          firstName: form.firstName.value,
+          lastName: form.lastName.value,
+          email: form.email.value,
+          address: form.address.value,
+          city: form.city.value,
+          state: form.state.value,
+          zip: form.zip.value,
+        };
+      }
+      loadCheckout().catch((error) => {
+        document.getElementById("status").textContent = error.message;
+      });
+      const form = document.getElementById("pay-form");
+      form.addEventListener("submit", async (event) => {
+        event.preventDefault();
+        const status = document.getElementById("status");
+        const payButton = document.getElementById("pay-button");
+        payButton.disabled = true;
+        status.textContent = "Sending the payment.";
+        try {
+          const response = await fetch("/api/aim-sale", {
+            method: "POST",
+            headers: { "content-type": "application/json" },
+            body: JSON.stringify({
+              ...customerFrom(form),
+              items: HarborStore.readCart(),
+              cardNumber: form.cardNumber.value,
+              expiration: form.expiration.value,
+              cardCode: form.cardCode.value,
+            }),
+          });
+          const payload = await response.json();
+          if (!response.ok) throw new Error(payload.error || "The payment did not go through.");
+          HarborStore.saveReceipt({
+            ok: payload.ok === true || payload.responseCode === "1",
+            invoice: payload.invoice,
+            amount: payload.amount,
+            transId: payload.transId,
+            email: form.email.value,
+          });
+          location.href = payload.ok ? "/confirmation" : "/error?reason=declined";
+        } catch (error) {
+          status.textContent = error instanceof Error ? error.message : "The payment did not go through.";
+          payButton.disabled = false;
+        }
+      });
+    </script>
+  </body>
+</html>
