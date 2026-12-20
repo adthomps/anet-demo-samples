@@ -6,9 +6,9 @@ Each folder is one product and **runs locally**. `npx wrangler dev` serves the p
 
 Every demo is Harbor and Co. Each folder is still its own payment method with its own Worker, `.dev.vars`, and Wrangler project, so any one function can be recorded alone. The order and page styling are copied into each folder, not shared.
 
-- **The wholesale order** (SIM, DPM, AIM, ANET API, Accept.js, Accept Hosted): Avery Nguyen, orders@example.com, Harbor and Co. receiving, 18 Pier Street, Seattle WA 98101. Field notes 3 × 8.00 and kraft mailers 1 × 6.50 = 30.50, tax 8% = 2.44, freight 5.00, **total 37.94 USD**, invoice starting `HC`. Each page shows the same order summary and customer above the payment step, and the function name only as a small line above the title.
+- **The wholesale shop** (SIM, DPM, AIM, ANET API, Accept.js, Accept Hosted): Harbor and Co. catalog, cart, checkout, confirmation, and error pages. The default recorded cart is still Avery Nguyen, orders@example.com, Harbor and Co. receiving, 18 Pier Street, Seattle WA 98101. Field notes 3 × 8.00 and kraft mailers 1 × 6.50 = 30.50, tax 8% = 2.44, freight 5.00, **total 37.94 USD**, invoice starting `HC`. `/api/order` still returns that default cart so existing tests stay stable. A shopper cart is priced on the server from `src/order.js`.
 - **Avery's account** (Accept Customer): saved cards and shipping for the same customer. The 37.94 order is shown as already paid and is not charged again.
-- **The catalog item** (Simple Checkout button, link, QR code): one fixed-price item on a shared catalog card. Authorize.Net charges the price and shipping saved on the item. Rename the sandbox item from "Dummy Product" in the Merchant Interface first. See each Simple Checkout README.
+- **The catalog item** (Simple Checkout button, link, QR code): a Harbor and Co. shop and product page for one fixed-price item. Authorize.Net charges the price and shipping saved on the item. Rename the sandbox item from "Dummy Product" in the Merchant Interface first. See each Simple Checkout README.
 
 ## Recording order
 
@@ -70,4 +70,6 @@ The folder doubles as a test set for the ANET to VAS SMB MCP scanner.
 - `npm run check:secrets` lists any local `.dev.vars` (they stay out of Git) and fails if a credential value appears in a file that would be shared.
 - `npm run pack` builds a clean copy in `dist/anet-demos/` with no `.dev.vars`, `node_modules`, `.wrangler`, or archives, writes `MANIFEST.json` with each file's SHA-256, and runs the secret check on the copy. That copy is what goes to GitHub.
 
-Not covered yet: ARB, Silent Post, Relay Response, and ISV plugins (for example WooCommerce). Add a small demo for each before scoring those findings.
+Scan each folder on its own. The shop pages are merchant HTML. The method lives in the Worker, form posts, script URLs, and field names listed in that folder's `expected-findings.json`.
+
+Not covered yet: ARB, Silent Post, Relay Response, eCheck, Apple Pay / Google Pay, and ISV plugins (for example WooCommerce). Add a small demo for each before scoring those findings.

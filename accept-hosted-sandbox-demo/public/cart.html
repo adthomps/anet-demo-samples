@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Cart · Harbor and Co.</title>
+    <link rel="stylesheet" href="/store.css" />
+  </head>
+  <body>
+    <div id="site-header"></div>
+    <main class="wrap">
+      <h1>Cart</h1>
+      <p id="status" role="status"></p>
+      <div id="empty" class="banner bad" hidden>Your cart is empty. <a href="/">Continue shopping</a>.</div>
+      <table id="cart-table" hidden>
+        <thead><tr><th>Item</th><th class="num">Qty</th><th class="num">Amount</th><th></th></tr></thead>
+        <tbody id="lines"></tbody>
+      </table>
+      <p id="totals" hidden>Subtotal <span id="subtotal"></span> · Tax <span id="tax"></span> · Freight <span id="freight"></span></p>
+      <p class="price" id="total-line" hidden>Total <span id="amount"></span> USD</p>
+      <p><a class="button" id="checkout-link" href="/checkout" hidden>Checkout</a></p>
+    </main>
+    <div id="site-footer"></div>
+    <script src="/store.js"></script>
+    <script>
+      HarborStore.mountChrome("cart");
+      async function renderCart() {
+        const status = document.getElementById("status");
+        try {
+          const quote = await HarborStore.quoteCart();
+          const empty = document.getElementById("empty");
+          const table = document.getElementById("cart-table");
+          if (quote.empty) {
+            empty.hidden = false;
+            table.hidden = true;
+            document.getElementById("totals").hidden = true;
+            document.getElementById("total-line").hidden = true;
+            document.getElementById("checkout-link").hidden = true;
+            return;
+          }
+          empty.hidden = true;
+          table.hidden = false;
+          document.getElementById("lines").replaceChildren(...quote.items.map((item) => {
+            const row = document.createElement("tr");
+            row.innerHTML = `<td>${item.name}</td><td class="num"><input class="qty" type="number" min="0" max="99" value="${item.quantity}" data-id="${item.id}" /></td><td class="num">${item.lineAmount}</td><td><button type="button" class="quiet" data-remove="${item.id}">Remove</button></td>`;
+            return row;
+          }));
+          document.getElementById("subtotal").textContent = quote.subtotal;
+          document.getElementById("tax").textContent = quote.tax;
+          document.getElementById("freight").textContent = quote.freight;
+          document.getElementById("amount").textContent = quote.amount;
+          document.getElementById("totals").hidden = false;
+          document.getElementById("total-line").hidden = false;
+          document.getElementById("checkout-link").hidden = false;
+          document.querySelectorAll("input[data-id]").forEach((input) => {
+            input.addEventListener("change", () => {
+              HarborStore.setQuantity(input.dataset.id, input.value);
+              renderCart();
+            });
+          });
+          document.querySelectorAll("button[data-remove]").forEach((button) => {
+            button.addEventListener("click", () => {
+              HarborStore.setQuantity(button.dataset.remove, 0);
+              renderCart();
+            });
+          });
+        } catch (error) {
+          status.textContent = error.message;
+        }
+      }
+      renderCart();
+    </script>
+  </body>
+</html>

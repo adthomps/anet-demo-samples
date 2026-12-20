@@ -42,6 +42,6 @@ npx wrangler dev
 
 5. Open the URL Wrangler prints, usually `http://127.0.0.1:8787`. If port `8787` is taken, stop the other demo or run `npx wrangler dev --port 8788`.
 6. Open `/api/health` on that same origin. `secretsConfigured` and `customerProfileConfigured` must be `true`.
-7. The page is the Harbor and Co. account for Avery Nguyen. **Review saved cards**, **Add a card**, and **Add a shipping address** each open the Authorize.Net hosted profile form. Saving a card uses test validation and does not capture the 37.94 USD order. Choose **Return to your account** on that form to come back.
+7. The page is the Harbor and Co. account for Avery Nguyen, with the recent paid order, saved cards, and shipping. **Review saved cards**, **Add a card**, and **Add a shipping address** each open the Authorize.Net hosted profile form. Saving a card uses test validation and does not capture the 37.94 USD order. Choose **Return to your account** on that form to come back.
 
 Linux or macOS: `bash ./scripts/enter-sandbox-secrets.sh`, then `bash ./scripts/check-secret-names.sh`, then the same `npm install` and `npx wrangler dev`.

@@ -4,7 +4,7 @@ Harbor and Co. shows the Website Button HTML from sandbox Simple Checkout. The f
 
 ## Catalog card
 
-The page shows a Harbor and Co. catalog card for one fixed-price item above the Buy Now! button. The button, link, and QR code demos use the same card, copied into each folder as `src/catalog.js`, so each still runs on its own. The card is display only. Authorize.Net charges the price, shipping, and any tax saved on the item, and this demo never adds tax or freight of its own.
+The site is a Harbor and Co. shop and product page for one fixed-price item. The product page shows the Buy Now! button. The button, link, and QR code demos use the same card, copied into each folder as `src/catalog.js`, so each still runs on its own. The card is display only. Authorize.Net charges the price, shipping, and any tax saved on the item, and this demo never adds tax or freight of its own.
 
 Set the card in `wrangler.jsonc` under `vars` so it matches the item:
 
@@ -28,6 +28,6 @@ npm install
 npx wrangler dev
 ```
 
-Open the URL Wrangler prints. `GET /api/health` must show `linkIdConfigured: true`. Choose **Buy Now!**. The price is the one saved on that Simple Checkout item. Pay with a sandbox test card and confirm the sale in the merchant interface.
+Open the URL Wrangler prints. `GET /api/health` must show `linkIdConfigured: true`. Open the featured item and choose **Buy Now!**. The price is the one saved on that Simple Checkout item. Pay with a sandbox test card and confirm the sale in the merchant interface.
 
 The redirect after payment is the one configured on the button, not a URL from this page.

@@ -7,6 +7,7 @@
     "product_note": "JSON createTransactionRequest. The MCP files the direct Authorize.Net API under AIM.",
     "companions": [],
     "integration": "Server sends JSON createTransactionRequest with a raw creditCard",
+    "scan": "Shop HTML is merchant chrome. Score the JSON API from src/index.js: createTransactionRequest and creditCard on the server, not DPM card posts.",
     "fields": [
       "createTransactionRequest",
       "creditCard",

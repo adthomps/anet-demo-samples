@@ -41,6 +41,12 @@ test("signed SIM fields repeat line items and do not include card data", () => {
   assert.equal(fields.find((field) => field.name === "x_currency_code").value, "USD");
 });
 
+test("a shopper cart is priced from the catalog", async () => {
+  const { priceOrder } = await import("../src/order.js");
+  const order = priceOrder([{ id: "notes", quantity: 3 }, { id: "mailers", quantity: 1 }]);
+  assert.equal(order.amount, "37.94");
+});
+
 test("customer validation rejects a short state", () => {
   const result = readCustomer({
     firstName: "Avery",

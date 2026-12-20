@@ -4,7 +4,7 @@ Accept.js runs **locally**. Wrangler serves this page on your machine. The page 
 
 ## The order
 
-The page is Harbor and Co. taking one wholesale order, the same one as SIM, DPM, and Avery's account page: Avery Nguyen, orders@example.com, Harbor and Co. receiving, 18 Pier Street, Seattle WA 98101. Field notes 3 × 8.00 and kraft mailers 1 × 6.50 come to 30.50, tax at 8% is 2.44, freight is 5.00, and the total is **37.94 USD** with an invoice that starts with `HC`. The Worker charges the token with `order.invoiceNumber`, `lineItems`, `tax`, `shipping`, `customer`, `billTo`, and `shipTo`. The order lives in `src/order.js`, which is a copy in each folder so this demo runs on its own. `DEMO_AMOUNT` is no longer used. `npm test` checks the total and the request sent to the gateway with a stubbed network call.
+The site is a Harbor and Co. shop: catalog, product, cart, checkout, confirmation, and error pages. Add field notes × 3 and kraft mailers × 1 to match the recorded wholesale order. That cart is **37.94 USD**. The Worker charges the token with `order.invoiceNumber`, `lineItems`, `tax`, `shipping`, `customer`, `billTo`, and `shipTo`. The catalog lives in `src/order.js`. `npm test` checks the total and the request sent to the gateway with a stubbed network call.
 
 
 Secrets, from the sandbox Merchant Interface **API Credentials & Keys**:
@@ -45,7 +45,7 @@ npx wrangler dev
 
 5. Open the URL Wrangler prints, usually `http://127.0.0.1:8787`. If port `8787` is taken, stop the other demo or run `npx wrangler dev --port 8788`.
 6. Open `/api/health` on that same origin. `secretsConfigured` must be `true`.
-7. Enter an Authorize.Net sandbox test card, expiration `MM/YY`, and card code, then choose **Pay 37.94**.
-8. The page shows a paid line with the invoice and transaction id, and `responseCode` and `transId` under **Gateway response**. `responseCode` `1` is approved. Confirm it in the sandbox merchant interface.
+7. Add items to the cart, open **Checkout**, enter an Authorize.Net sandbox test card, expiration `MM/YY`, and card code, then choose **Pay now**.
+8. An approved sale opens the confirmation page with the invoice and transaction id. Confirm it in the sandbox merchant interface.
 
 Linux or macOS: `bash ./scripts/enter-sandbox-secrets.sh`, then `bash ./scripts/check-secret-names.sh`, then the same `npm install` and `npx wrangler dev`.

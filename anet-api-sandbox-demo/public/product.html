@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Product · Harbor and Co.</title>
+    <link rel="stylesheet" href="/store.css" />
+  </head>
+  <body>
+    <div id="site-header"></div>
+    <main class="wrap">
+      <p><a href="/">Back to shop</a></p>
+      <article id="product" class="card">
+        <p id="status" role="status">Loading the product.</p>
+      </article>
+    </main>
+    <div id="site-footer"></div>
+    <script src="/store.js"></script>
+    <script>
+      HarborStore.mountChrome("shop");
+      const id = new URLSearchParams(location.search).get("id");
+      HarborStore.loadCatalog()
+        .then((catalog) => {
+          const product = HarborStore.productById(catalog, id);
+          const host = document.getElementById("product");
+          if (!product) {
+            host.innerHTML = '<p class="banner bad">That product is not in the catalog.</p><p><a href="/">Return to the shop</a></p>';
+            return;
+          }
+          host.innerHTML = `<p class="muted">${product.sku}</p><h1>${product.name}</h1><p>${product.description}</p><p class="price">${product.unitAmount} USD</p>
+            <label>Quantity <input id="qty" class="qty" type="number" min="1" max="99" value="1" /></label>`;
+          const button = document.createElement("button");
+          button.type = "button";
+          button.textContent = "Add to cart";
+          button.addEventListener("click", () => {
+            HarborStore.addToCart(product.id, document.getElementById("qty").value);
+            location.href = "/cart";
+          });
+          host.append(button);
+        })
+        .catch((error) => {
+          document.getElementById("status").textContent = error.message;
+        });
+    </script>
+  </body>
+</html>

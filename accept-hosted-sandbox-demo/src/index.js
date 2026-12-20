@@ -1,4 +1,4 @@
-import { buildWholesaleOrder, newInvoice } from "./order.js";
+import { buildWholesaleOrder, catalogPayload, newInvoice, readCart, readCustomer } from "./order.js";
 import { orderTransactionRequest } from "./request.js";
 
 const SANDBOX_API = "https://apitest.authorize.net/xml/v1/request.api";
@@ -24,8 +24,20 @@ export default {
       return json(buildWholesaleOrder());
     }
 
+    if (url.pathname === "/api/catalog" && request.method === "GET") {
+      return json(catalogPayload());
+    }
+
+    if (url.pathname === "/api/quote" && request.method === "POST") {
+      return quoteCart(request);
+    }
+
     if (url.pathname === "/api/hosted-token" && request.method === "POST") {
       return hostedToken(request, env);
+    }
+
+    if (url.pathname === "/IFrameCommunicator.html") {
+      return env.ASSETS.fetch(new Request(new URL("/IFrameCommunicator", request.url), request));
     }
 
     return env.ASSETS.fetch(request);
@@ -49,7 +61,24 @@ async function hostedToken(request, env) {
     return json({ error: "This demo uses only Authorize.Net sandbox hosted payment URLs" }, 500);
   }
 
-  const order = buildWholesaleOrder();
+  let payload = {};
+  if (request.headers.get("content-type")?.includes("application/json")) {
+    try {
+      payload = await request.json();
+    } catch {
+      return json({ error: "Request body must be JSON" }, 400);
+    }
+  }
+
+  const cart = readCart(payload);
+  if (cart.error) {
+    return json({ error: cart.error }, 400);
+  }
+  const parsedCustomer = readCustomer(payload);
+  if (parsedCustomer.error) {
+    return json({ error: parsedCustomer.error }, 400);
+  }
+  const order = { ...cart.order, customer: parsedCustomer.customer };
   const amount = order.amount;
   const invoice = newInvoice();
 
@@ -130,6 +159,20 @@ async function readGatewayJson(response) {
   } catch {
     return { messages: { resultCode: "Error", message: [{ text: "Unreadable sandbox response" }] } };
   }
+}
+
+async function quoteCart(request) {
+  let payload = {};
+  try {
+    payload = await request.json();
+  } catch {
+    return json({ error: "Request body must be JSON" }, 400);
+  }
+  const cart = readCart(payload);
+  if (cart.error) {
+    return json({ error: cart.error }, 400);
+  }
+  return json(cart.order);
 }
 
 function secretsReady(env) {

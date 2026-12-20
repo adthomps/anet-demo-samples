@@ -6,7 +6,9 @@ import {
 } from "./fingerprint.js";
 import {
   buildWholesaleOrder,
+  catalogPayload,
   newInvoice,
+  readCart,
   readCustomer,
   signedOrderFields,
 } from "./order.js";
@@ -32,6 +34,14 @@ export default {
       return json(buildWholesaleOrder());
     }
 
+    if (url.pathname === "/api/catalog" && request.method === "GET") {
+      return json(catalogPayload());
+    }
+
+    if (url.pathname === "/api/quote" && request.method === "POST") {
+      return quoteCart(request);
+    }
+
     if (url.pathname === "/api/dpm-fingerprint" && request.method === "POST") {
       return dpmFingerprint(request, env);
     }
@@ -43,7 +53,7 @@ export default {
     if (url.pathname === "/cancelled") {
       return page(
         "Order cancelled",
-        "<p>No payment was sent. The order is still open in this browser.</p><p><a href=\"/\">Back to checkout</a></p>",
+        "<p>No payment was sent. Your cart is still saved.</p><p><a href=\"/checkout\">Back to checkout</a></p>",
       );
     }
 
@@ -79,7 +89,11 @@ async function dpmFingerprint(request, env) {
     return json({ error: parsed.error }, 400);
   }
 
-  const order = buildWholesaleOrder();
+  const cart = readCart(body);
+  if (cart.error) {
+    return json({ error: cart.error }, 400);
+  }
+  const order = cart.order;
   const loginId = String(env.ANET_API_LOGIN_ID).trim();
   const sequence = newSequence();
   const timestamp = unixTimestampSeconds();
@@ -117,6 +131,20 @@ async function dpmFingerprint(request, env) {
   });
 }
 
+async function quoteCart(request) {
+  let payload = {};
+  try {
+    payload = await request.json();
+  } catch {
+    return json({ error: "Request body must be JSON" }, 400);
+  }
+  const cart = readCart(payload);
+  if (cart.error) {
+    return json({ error: cart.error }, 400);
+  }
+  return json(cart.order);
+}
+
 function readReturn(body, origin) {
   if (body.returnToStore !== true) {
     return null;
@@ -145,8 +173,8 @@ async function receipt(request) {
     .map(([label, value]) => `<tr><th>${escapeHtml(label)}</th><td>${escapeHtml(value)}</td></tr>`)
     .join("");
   return page(
-    approved ? "Payment received" : "Return from Authorize.Net",
-    `<p>${approved ? "Authorize.Net approved this sandbox payment." : "This is the store return page."} Confirm the sale in the sandbox merchant interface before fulfilling the order.</p><table>${body}</table><p><a href="/">New order</a></p>`,
+    approved ? "Order confirmation" : "Return from payment",
+    `<p>${approved ? "Thank you. Authorize.Net approved this payment." : "This is the store return page."} Keep the invoice for your records.</p><table>${body}</table><p><a href="/">Continue shopping</a></p>`,
   );
 }
 
@@ -171,7 +199,7 @@ function gatewayUrl(env) {
 
 function page(title, inner) {
   return new Response(
-    `<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><title>${escapeHtml(title)}</title></head><body style="font-family:Georgia,serif;max-width:40rem;margin:2rem auto;padding:0 1rem"><h1>${escapeHtml(title)}</h1>${inner}</body></html>`,
+    `<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>${escapeHtml(title)} · Harbor and Co.</title><link rel="stylesheet" href="/store.css"></head><body><header class="site-header"><div class="wrap"><a class="brand" href="/">Harbor and Co.</a><nav class="nav"><a href="/">Shop</a><a href="/cart">Cart</a><a href="/checkout">Checkout</a></nav></div></header><main class="wrap"><h1>${escapeHtml(title)}</h1>${inner}</main><footer class="site-footer"><div class="wrap"><p>Harbor and Co. · 18 Pier Street, Seattle WA 98101</p></div></footer></body></html>`,
     { headers: { "content-type": "text/html; charset=utf-8", "cache-control": "no-store" } },
   );
 }

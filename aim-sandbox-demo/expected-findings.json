@@ -6,6 +6,7 @@
     "product": "AIM",
     "companions": [],
     "integration": "Server posts name-value AUTH_CAPTURE with x_tran_key and card fields to transact.dll",
+    "scan": "Shop HTML is merchant chrome. Score AIM from src/index.js and src/request.js: x_tran_key, x_card_num, transact.dll.",
     "fields": [
       "x_tran_key",
       "x_card_num",

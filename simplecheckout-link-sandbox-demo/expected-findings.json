@@ -6,6 +6,7 @@
     "product": "Simple Checkout",
     "companions": [],
     "integration": "Payment link CatalogPayment.aspx?LinkId=; no API credentials",
+    "scan": "Shop HTML is merchant chrome. Score Simple Checkout from CatalogPayment.aspx?LinkId=.",
     "fields": [
       "LinkId",
       "CatalogPayment.aspx"

@@ -6,7 +6,7 @@ Harbor and Co. shows the sandbox payment link for a Simple Checkout item:
 
 ## Catalog card
 
-The page shows a Harbor and Co. catalog card for one fixed-price item above the payment link. The button, link, and QR code demos use the same card, copied into each folder as `src/catalog.js`, so each still runs on its own. The card is display only. Authorize.Net charges the price, shipping, and any tax saved on the item, and this demo never adds tax or freight of its own.
+The site is a Harbor and Co. shop and product page for one fixed-price item. The product page shows the payment link. The button, link, and QR code demos use the same card, copied into each folder as `src/catalog.js`, so each still runs on its own. The card is display only. Authorize.Net charges the price, shipping, and any tax saved on the item, and this demo never adds tax or freight of its own.
 
 Set the card in `wrangler.jsonc` under `vars` so it matches the item:
 

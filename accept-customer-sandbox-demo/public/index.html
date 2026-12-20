@@ -3,35 +3,45 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>Harbor and Co. account · Accept Customer</title>
+    <title>Your account · Harbor and Co.</title>
     <style>
       :root { color-scheme: light; font-family: Georgia, "Times New Roman", serif; background: #f4f1ea; color: #1c1a16; }
       body { margin: 0; }
-      main { width: min(46rem, calc(100vw - 2rem)); margin: 1.5rem auto; background: #fffdf8; border: 1px solid #d9d1c3; padding: 1.5rem; }
+      .wrap { width: min(46rem, calc(100vw - 2rem)); margin: 0 auto; }
+      .site-header { background: #1c1a16; color: #fffdf8; }
+      .site-header .wrap { display: flex; justify-content: space-between; align-items: center; padding: 0.9rem 0; }
+      .brand, .nav a { color: #fffdf8; text-decoration: none; }
+      main { padding: 1.5rem 0 2.5rem; }
       h1 { margin-top: 0; }
-      section { border-top: 1px solid #eee; padding: 0.9rem 0; }
+      section { background: #fffdf8; border: 1px solid #d9d1c3; padding: 1rem; margin: 0.8rem 0; }
       .row { display: flex; justify-content: space-between; gap: 1rem; align-items: center; }
       button { font: inherit; background: #1c1a16; color: #fffdf8; border: 0; padding: 0.6rem 0.9rem; cursor: pointer; }
       button.quiet { background: transparent; color: #1c1a16; border: 1px solid #1c1a16; }
       button:disabled { opacity: 0.5; }
-      .fn { margin: 0 0 0.3rem; font-size: 0.8rem; letter-spacing: 0.06em; text-transform: uppercase; color: #8a806f; }
       .muted { color: #6b6355; font-size: 0.9rem; }
-      .sandbox { margin-top: 1.2rem; font-size: 0.85rem; color: #8a806f; }
+      .banner { padding: 0.7rem 0.9rem; margin: 0.8rem 0; }
+      .banner.ok { border-left: 4px solid #2f6b3a; background: #eef5ef; }
+      .banner.bad { border-left: 4px solid #8a2f2f; background: #f7eded; }
       .actions { display: flex; flex-wrap: wrap; gap: 0.5rem; margin-top: 0.6rem; }
+      .site-footer { color: #6b6355; padding-bottom: 2rem; }
     </style>
   </head>
   <body>
-    <main>
-      <p class="fn">Accept Customer · Authorize.Net sandbox</p>
-      <h1>Your Harbor and Co. account</h1>
+    <header class="site-header"><div class="wrap">
+      <a class="brand" href="/">Harbor and Co.</a>
+      <nav class="nav"><a href="/">Account</a></nav>
+    </div></header>
+    <main class="wrap">
+      <h1>Your account</h1>
       <p>Avery Nguyen · orders@example.com<br />Harbor and Co. receiving, 18 Pier Street, Seattle WA 98101</p>
+      <p id="returned" class="banner ok" hidden>You are back from Authorize.Net. Saved cards and shipping stay on the customer profile.</p>
       <section>
-        <h2>Open order</h2>
+        <h2>Recent order</h2>
         <div class="row">
           <div>Field notes × 3, kraft mailers × 1 · <strong>37.94 USD</strong></div>
-          <div class="muted">Paid at checkout. Not charged again here.</div>
+          <div class="muted">Paid at checkout. This page does not charge again.</div>
         </div>
-        <p class="muted">Subtotal 30.50 · Tax 2.44 · Freight 5.00 · Invoice starts with HC</p>
+        <p class="muted">Subtotal 30.50 · Tax 2.44 · Freight 5.00</p>
       </section>
       <section>
         <h2>Payment methods</h2>
@@ -50,8 +60,9 @@
       </section>
       <p id="status" role="status"></p>
       <form id="profile-form" method="post" hidden></form>
-      <p class="sandbox">Sandbox only. Saved cards are entered on Authorize.Net. This account page does not charge an order.</p>
+      <p class="muted">Sandbox only. Saved cards are entered on Authorize.Net. This account page does not charge an order.</p>
     </main>
+    <footer class="site-footer wrap"><p>Harbor and Co. · 18 Pier Street, Seattle WA 98101</p></footer>
     <script>
       const status = document.getElementById("status");
       const profileForm = document.getElementById("profile-form");
@@ -60,6 +71,21 @@
         addPayment: "Opening the add-card form.",
         addShipping: "Opening the shipping address form.",
       };
+
+      if (document.referrer.includes("authorize.net")) {
+        document.getElementById("returned").hidden = false;
+      }
+
+      fetch("/api/health")
+        .then((response) => response.json())
+        .then((health) => {
+          if (!health.secretsConfigured || !health.customerProfileConfigured) {
+            status.innerHTML = '<span class="banner bad">This account page is missing sandbox customer profile settings.</span>';
+          }
+        })
+        .catch(() => {
+          status.textContent = "The account page could not reach the store.";
+        });
 
       document.querySelectorAll("button[data-form]").forEach((button) => {
         button.addEventListener("click", () => openHostedForm(button));

@@ -39,7 +39,7 @@ npx wrangler dev
 
 5. Open the URL Wrangler prints, usually `http://127.0.0.1:8787`. If port `8787` is taken, stop the other demo or run `npx wrangler dev --port 8788`.
 6. Open `/api/health` on that same origin. `secretsConfigured` must be `true` and `gateway` must be `https://test.authorize.net/gateway/transact.dll`.
-7. The page is the same Harbor and Co. wholesale order as the SIM demo (total **37.94** USD). Enter a sandbox test card, expiration `MMYY`, and card code, then choose **Pay sandbox order**. The card posts from the browser to Authorize.Net with the signed order fields.
+7. The site is the same Harbor and Co. shop as the SIM demo. Add field notes × 3 and kraft mailers × 1 for the recorded **37.94** USD cart. On checkout, enter a sandbox test card, expiration `MMYY`, and card code, then choose **Pay now**. The card posts from the browser to Authorize.Net with the signed order fields.
 8. Authorize.Net shows its receipt. Confirm the sale in the sandbox merchant interface.
 
 Leave **Return the shopper to this store** unchecked unless `/receipt` and `/cancelled` are on the sandbox Receipt Link list.

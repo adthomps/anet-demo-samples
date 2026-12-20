@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Featured item · Harbor and Co.</title>
+    <link rel="stylesheet" href="/store.css" />
+  </head>
+  <body>
+    <header class="site-header"><div class="wrap">
+      <a class="brand" href="/">Harbor and Co.</a>
+      <nav class="nav"><a href="/">Shop</a><a href="/product">Featured item</a></nav>
+    </div></header>
+    <main class="wrap">
+      <p><a href="/">Back to shop</a></p>
+      <article class="card">
+        <p class="muted">Harbor and Co.</p>
+        <h1 id="item">Field notes, set of 3</h1>
+        <p id="description"></p>
+        <p class="price" id="price"></p>
+        <p class="terms">One fixed-price item. Shipping and any tax are set on this item in Authorize.Net and shown on the payment page.</p>
+        <p class="qr"><img id="qr" alt="QR code for the Harbor and Co. payment page" hidden /></p>
+        <p>Scan with a phone camera to pay.</p>
+        <p id="status" role="status"></p>
+      </article>
+    </main>
+    <footer class="site-footer"><div class="wrap"><p>Harbor and Co. · 18 Pier Street, Seattle WA 98101</p></div></footer>
+    <script>
+      fetch("/api/link")
+        .then(async (response) => {
+          const body = await response.json();
+          if (!response.ok) throw new Error(body.error || "This item is not available for checkout.");
+          document.getElementById("item").textContent = body.item.name;
+          document.getElementById("description").textContent = body.item.description;
+          document.getElementById("price").textContent = body.item.price ? body.item.price + " USD" : "Price shown at checkout";
+          const image = document.getElementById("qr");
+          image.src = body.image;
+          image.hidden = false;
+          document.getElementById("status").textContent = "A scan opens the same payment page as the Simple Checkout link.";
+        })
+        .catch((error) => {
+          document.getElementById("status").textContent = error.message;
+        });
+    </script>
+  </body>
+</html>

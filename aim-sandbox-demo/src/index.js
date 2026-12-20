@@ -1,4 +1,4 @@
-import { buildWholesaleOrder, newInvoice } from "./order.js";
+import { buildWholesaleOrder, catalogPayload, newInvoice, readCart, readCustomer } from "./order.js";
 import { aimOrderFields } from "./request.js";
 
 const SANDBOX_GATEWAY = "https://test.authorize.net/gateway/transact.dll";
@@ -20,6 +20,14 @@ export default {
 
     if (url.pathname === "/api/order" && request.method === "GET") {
       return json(buildWholesaleOrder());
+    }
+
+    if (url.pathname === "/api/catalog" && request.method === "GET") {
+      return json(catalogPayload());
+    }
+
+    if (url.pathname === "/api/quote" && request.method === "POST") {
+      return quoteCart(request);
     }
 
     if (url.pathname === "/api/aim-sale" && request.method === "POST") {
@@ -46,16 +54,24 @@ async function aimSale(request, env) {
     return json({ error: "This demo posts only to the Authorize.Net sandbox gateway URL" }, 500);
   }
 
-  const order = buildWholesaleOrder();
-  const amount = order.amount;
-  const invoice = newInvoice();
-
   let payload;
   try {
     payload = await request.json();
   } catch {
     return json({ error: "Request body must be JSON" }, 400);
   }
+
+  const cart = readCart(payload);
+  if (cart.error) {
+    return json({ error: cart.error }, 400);
+  }
+  const parsedCustomer = readCustomer(payload);
+  if (parsedCustomer.error) {
+    return json({ error: parsedCustomer.error }, 400);
+  }
+  const order = { ...cart.order, customer: parsedCustomer.customer };
+  const amount = order.amount;
+  const invoice = newInvoice();
 
   const cardNum = String(payload.cardNumber || "").replace(/\s+/g, "");
   const expDate = String(payload.expiration || "").trim();
@@ -112,6 +128,20 @@ function parseAimResponse(raw) {
     responseReasonText: parts[3] || "",
     transId: parts[6] || "",
   };
+}
+
+async function quoteCart(request) {
+  let payload = {};
+  try {
+    payload = await request.json();
+  } catch {
+    return json({ error: "Request body must be JSON" }, 400);
+  }
+  const cart = readCart(payload);
+  if (cart.error) {
+    return json({ error: cart.error }, 400);
+  }
+  return json(cart.order);
 }
 
 function secretsReady(env) {

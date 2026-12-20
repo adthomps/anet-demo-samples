@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Confirmation · Harbor and Co.</title>
+    <link rel="stylesheet" href="/store.css" />
+  </head>
+  <body>
+    <div id="site-header"></div>
+    <main class="wrap">
+      <h1>Order confirmation</h1>
+      <div id="missing" class="banner bad" hidden>No recent order was found. <a href="/">Return to the shop</a>.</div>
+      <div id="receipt" hidden>
+        <p class="banner ok" id="ok-line"></p>
+        <table>
+          <tbody id="receipt-rows"></tbody>
+        </table>
+        <p><a class="button" href="/">Continue shopping</a></p>
+      </div>
+    </main>
+    <div id="site-footer"></div>
+    <script src="/store.js"></script>
+    <script>
+      HarborStore.mountChrome("checkout");
+      const receipt = HarborStore.readReceipt();
+      if (!receipt) {
+        document.getElementById("missing").hidden = false;
+      } else {
+        document.getElementById("receipt").hidden = false;
+        document.getElementById("ok-line").textContent = receipt.ok
+          ? "Thank you. Your payment was approved."
+          : "The payment was not approved.";
+        if (!receipt.ok) document.getElementById("ok-line").className = "banner bad";
+        const rows = [
+          ["Invoice", receipt.invoice],
+          ["Amount", receipt.amount ? receipt.amount + " USD" : ""],
+          ["Transaction", receipt.transId],
+          ["Email", receipt.email],
+        ].filter(([, value]) => value);
+        document.getElementById("receipt-rows").replaceChildren(...rows.map(([label, value]) => {
+          const row = document.createElement("tr");
+          row.innerHTML = "<th>" + label + "</th><td>" + value + "</td>";
+          return row;
+        }));
+        if (receipt.ok) HarborStore.writeCart([]);
+      }
+    </script>
+  </body>
+</html>

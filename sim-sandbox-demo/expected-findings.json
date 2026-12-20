@@ -6,6 +6,7 @@
     "product": "SIM",
     "companions": [],
     "integration": "Server signs x_fp_hash (HMAC-SHA512 Signature Key); browser posts to the hosted payment form",
+    "scan": "Shop HTML is merchant chrome. Score SIM from x_fp_hash, x_show_form, and the hosted form post. Card fields are not on the checkout page.",
     "fields": [
       "x_fp_hash",
       "x_show_form",

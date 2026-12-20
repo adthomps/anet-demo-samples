@@ -18,6 +18,8 @@ Baseline on 2026-12-18 (MCP main at 4d7f5fb): 36 of 41 checks pass. The five wro
 | accept-customer-sandbox-demo | CIM companion, not Invoicing | Invoicing |
 | simplecheckout-button-sandbox-demo | Simple Checkout | AIM |
 
-Not covered yet: ARB, Silent Post, Relay Response, and ISV plugins such as WooCommerce.
+Each demo now has merchant shop pages. Score the payment method from the Worker, form posts, script URLs, and the field names in `expected-findings.json`, not from the catalog chrome.
+
+Not covered yet: ARB, Silent Post, Relay Response, eCheck, Apple Pay / Google Pay, and ISV plugins such as WooCommerce.
 
 Before any push, run `npm run check:secrets`. `.dev.vars` files never belong here.

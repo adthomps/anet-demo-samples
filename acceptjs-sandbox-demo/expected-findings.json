@@ -6,6 +6,7 @@
     "product": "Accept.js",
     "companions": [],
     "integration": "Accept.dispatchData tokenizes in the browser; server charges opaqueData with createTransactionRequest",
+    "scan": "Shop HTML is merchant chrome. Score Accept.js from public/checkout.html and src/index.js: Accept.dispatchData, opaqueData, jstest.authorize.net.",
     "fields": [
       "Accept.dispatchData",
       "opaqueData",

@@ -55,3 +55,18 @@ test("the AIM sale posts the full order with line items and an HC invoice", asyn
   assert.equal(body.amount, "37.94");
   assert.equal(body.transId, "60000000001");
 });
+
+test("the catalog and a shopper cart are priced on the server", async () => {
+  const catalog = await (await worker.fetch(new Request("http://local/api/catalog"), env)).json();
+  assert.equal(catalog.products.length, 4);
+  const quote = await (
+    await worker.fetch(
+      new Request("http://local/api/quote", {
+        method: "POST",
+        body: JSON.stringify({ items: [{ id: "notes", quantity: 3 }, { id: "mailers", quantity: 1 }] }),
+      }),
+      env,
+    )
+  ).json();
+  assert.equal(quote.amount, "37.94");
+});

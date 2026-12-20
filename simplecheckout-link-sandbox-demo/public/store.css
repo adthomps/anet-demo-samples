@@ -1,0 +1,34 @@
+:root {
+  color-scheme: light;
+  --ink: #1c1a16;
+  --muted: #5c564c;
+  --line: #d9d1c3;
+  --paper: #f4f1ea;
+  --card: #fffdf8;
+  font-family: Georgia, "Times New Roman", serif;
+  background: var(--paper);
+  color: var(--ink);
+}
+* { box-sizing: border-box; }
+body { margin: 0; }
+a { color: inherit; }
+.wrap { width: min(68rem, calc(100vw - 2rem)); margin: 0 auto; }
+.site-header { background: var(--ink); color: var(--card); }
+.site-header .wrap { display: flex; justify-content: space-between; align-items: center; gap: 1rem; padding: 0.9rem 0; }
+.brand { font-size: 1.2rem; text-decoration: none; letter-spacing: 0.04em; }
+.nav { display: flex; gap: 1rem; }
+.nav a { color: var(--card); text-decoration: none; }
+.hero, main { padding: 1.5rem 0 2.5rem; }
+h1 { margin: 0 0 0.5rem; font-size: 2rem; }
+.lede, .muted, .terms { color: var(--muted); }
+.grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr)); gap: 1rem; }
+.card { background: var(--card); border: 1px solid var(--line); padding: 1.1rem; }
+.price { font-size: 1.3rem; font-weight: 700; }
+.banner { padding: 0.7rem 0.9rem; margin: 0.8rem 0; }
+.banner.bad { border-left: 4px solid #8a2f2f; background: #f7eded; }
+.banner.ok { border-left: 4px solid #2f6b3a; background: #eef5ef; }
+.site-footer { border-top: 1px solid var(--line); padding: 1rem 0 2rem; color: var(--muted); font-size: 0.9rem; }
+form[name="PrePage"] { display: inline-block; width: 100%; }
+form[name="PrePage"] button, a.pay, button { font: inherit; font-weight: 600; background: var(--ink); color: var(--card); border: 0; padding: 0.7rem 1rem; cursor: pointer; width: 100%; text-align: center; text-decoration: none; display: inline-block; }
+.qr { text-align: center; margin: 0.8rem 0; }
+.qr img { width: min(16rem, 100%); height: auto; background: white; }
