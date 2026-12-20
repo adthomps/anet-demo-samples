@@ -1,6 +1,6 @@
 # ANET API sandbox demo
 
-The JSON API demo runs **locally**. Wrangler serves this page on your machine. The page sends the card to the local Worker. The Worker sends `createTransactionRequest` to `https://apitest.authorize.net/xml/v1/request.api`. No deploy is required.
+The JSON API demo runs **locally**. Wrangler serves this page on your machine. The page sends the card to the local Worker. The Worker sends JSON `createTransactionRequest` to `https://apitest.authorize.net/xml/v1/request.api`. That is the Authorize.Net Payment API (XML or JSON). It is not AIM, which posts name-value fields to `transact.dll`. SOAP is not used here; SOAP applies to ARB and CIM. No deploy is required.
 
 ## The order
 
