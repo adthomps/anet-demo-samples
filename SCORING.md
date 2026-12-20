@@ -8,15 +8,7 @@ Each demo folder has `expected-findings.json`: the Authorize.Net product the sca
 ANET_SAMPLES_DIR=/path/to/anet-demo-samples python -m unittest tests.test_samples -v
 ```
 
-Baseline on 2026-12-18 (MCP main at 4d7f5fb): 36 of 41 checks pass. The five wrong products are listed in `KNOWN_GAPS` in the test:
-
-| Sample | Expected | Scanner says |
-| --- | --- | --- |
-| sim-sandbox-demo | SIM | DPM |
-| aim-sandbox-demo | AIM | DPM |
-| anet-api-sandbox-demo | ANET API | DPM |
-| accept-customer-sandbox-demo | CIM companion, not Invoicing | Invoicing |
-| simplecheckout-button-sandbox-demo | Simple Checkout | AIM |
+With the MCP scanner that names AIM for `transact.dll` and ANET API for XML or JSON `createTransactionRequest`, all 41 checks pass. `KNOWN_GAPS` in the test is empty. SOAP stays on ARB and CIM.
 
 Each demo now has merchant shop pages. Score the payment method from the Worker, form posts, script URLs, and the field names in `expected-findings.json`, not from the catalog chrome.
 
