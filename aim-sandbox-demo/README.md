@@ -1,6 +1,6 @@
 # AIM sandbox demo
 
-AIM runs **locally**. Wrangler serves this page on your machine. The page sends the card to the local Worker. The Worker posts a name-value `AUTH_CAPTURE` to `https://test.authorize.net/gateway/transact.dll` and shows the response code and transaction id. No deploy is required.
+AIM runs **locally**. Wrangler serves this page on your machine. The page sends the card to the local Worker. The Worker posts a name-value `AUTH_CAPTURE` to `https://test.authorize.net/gateway/transact.dll` and shows the response code and transaction id. AIM is that name-value API. The JSON `createTransactionRequest` demo is ANET API, not AIM. No deploy is required.
 
 ## The order
 

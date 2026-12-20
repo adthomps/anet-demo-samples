@@ -31,7 +31,7 @@ Node.js **22.19 or newer** is required (`node -v`). Wrangler 4.175 will refuse o
 | [simplecheckout-link-sandbox-demo](simplecheckout-link-sandbox-demo) | `npx wrangler dev` | Same catalog card with the payment link `CatalogPayment.aspx?LinkId=` on `scotest.authorize.net` |
 | [simplecheckout-qrcode-sandbox-demo](simplecheckout-qrcode-sandbox-demo) | `npx wrangler dev` | Same catalog card with a QR image of that payment link, drawn locally |
 | [aim-sandbox-demo](aim-sandbox-demo) | `npx wrangler dev` | Same wholesale order. Enter a sandbox card and choose **Pay 37.94**; the Worker posts the AIM sale |
-| [anet-api-sandbox-demo](anet-api-sandbox-demo) | `npx wrangler dev` | Same wholesale order. **Pay 37.94** sends JSON `createTransactionRequest` with line items, tax, and freight |
+| [anet-api-sandbox-demo](anet-api-sandbox-demo) | `npx wrangler dev` | Same wholesale order. **Pay 37.94** sends JSON ANET API `createTransactionRequest` with line items, tax, and freight |
 | [acceptjs-sandbox-demo](acceptjs-sandbox-demo) | `npx wrangler dev` | Same wholesale order. Accept.js tokenizes, then the Worker charges 37.94 |
 | [accept-hosted-sandbox-demo](accept-hosted-sandbox-demo) | `npx wrangler dev --local-protocol https` | Same wholesale order in the hosted iframe, with a **Pay 37.94** button. Accept the local certificate warning |
 | [accept-customer-sandbox-demo](accept-customer-sandbox-demo) | `npx wrangler dev` | Harbor and Co. account page: saved cards and shipping. No charge. Needs `ANET_CUSTOMER_PROFILE_ID` |
@@ -65,7 +65,7 @@ Open the URL Wrangler prints, then open `/api/health` on that same origin. API d
 
 The folder doubles as a test set for the ANET to VAS SMB MCP scanner.
 
-- Each demo has `expected-findings.json`: the product the scanner should name (in the MCP's own product names), CIM or ARB companions, and the notes it must raise, such as refunds staying on Authorize.Net.
+- Each demo has `expected-findings.json`: the Authorize.Net product the scanner should name, CIM or ARB companions, and the notes it must raise, such as refunds staying on Authorize.Net. AIM is `transact.dll`. ANET API is XML or JSON `createTransactionRequest`. SOAP is for ARB and CIM.
 - `npm test` at this level runs every demo's own tests, one folder at a time. Nothing is installed or shared between folders.
 - `npm run check:secrets` lists any local `.dev.vars` (they stay out of Git) and fails if a credential value appears in a file that would be shared.
 - `npm run pack` builds a clean copy in `dist/anet-demos/` with no `.dev.vars`, `node_modules`, `.wrangler`, or archives, writes `MANIFEST.json` with each file's SHA-256, and runs the secret check on the copy. That copy is what goes to GitHub.

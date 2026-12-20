@@ -33,7 +33,7 @@ SAMPLES = Path(os.environ.get("ANET_SAMPLES_DIR", ROOT / "samples" / "anet-demos
 KNOWN_GAPS: dict[tuple[str, str], str] = {
     ("sim-sandbox-demo", "product"): "SIM docs and receipt fields read as DPM card-field evidence",
     ("aim-sandbox-demo", "product"): "server-side x_card_num to transact.dll reads as DPM",
-    ("anet-api-sandbox-demo", "product"): "creditCard fields in the page read as DPM",
+    ("anet-api-sandbox-demo", "product"): "JSON createTransactionRequest is ANET API; scanner currently names AIM or DPM",
     ("accept-customer-sandbox-demo", "product"): "the word invoice makes it Invoicing",
     ("simplecheckout-button-sandbox-demo", "product"): "a test asserting x_tran_key is absent reads as AIM",
 }

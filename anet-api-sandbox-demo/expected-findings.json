@@ -1,10 +1,10 @@
 {
-  "$comment": "Expected findings for the ANET to VAS SMB MCP scanner. Scored by the MCP's sample test. Product names use the MCP vocabulary.",
+  "$comment": "Expected findings for the ANET to VAS SMB MCP scanner. Scored by the MCP's sample test. Product names follow Authorize.Net: AIM is transact.dll; ANET API is XML or JSON createTransactionRequest.",
   "sample": "anet-api-sandbox-demo",
   "merchant": "Harbor and Co.",
   "expected": {
-    "product": "AIM",
-    "product_note": "JSON createTransactionRequest. The MCP files the direct Authorize.Net API under AIM.",
+    "product": "ANET API",
+    "product_note": "JSON createTransactionRequest. Authorize.Net Payment API is XML or JSON. This is not AIM. SOAP is for ARB and CIM, not this charge.",
     "companions": [],
     "integration": "Server sends JSON createTransactionRequest with a raw creditCard",
     "scan": "Shop HTML is merchant chrome. Score the JSON API from src/index.js: createTransactionRequest and creditCard on the server, not DPM card posts.",
