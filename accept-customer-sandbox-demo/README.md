@@ -2,6 +2,8 @@
 
 Accept Customer runs **locally**. Wrangler serves this page on your machine. The Worker calls `getHostedProfilePageRequest` and the browser posts the token to `https://test.authorize.net/customer/manage`. This demo does **not** charge a card. No deploy is required.
 
+A scan should name **Accept Customer**, keep CIM as the companion, lock TMS REST manage, invent no charge, and wait for `jwt_form` and `cim_arb_manual_move_ack`.
+
 You need a customer profile that already exists in the sandbox account. In the sandbox Merchant Interface, create a customer profile (Customer Information Manager) and copy its numeric profile ID.
 
 Secrets:

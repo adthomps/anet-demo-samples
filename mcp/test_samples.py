@@ -55,7 +55,7 @@ def score(folder: Path) -> dict[str, tuple[bool, str]]:
     if expected.get("product"):
         results["product"] = (product == expected["product"], f"expected {expected['product']}, got {product}")
     for bad in expected.get("product_must_not_be", []):
-        results["product"] = (product != bad, f"must not be {bad}, got {product}")
+        results[f"product_must_not_be:{bad}"] = (product != bad, f"must not be {bad}, got {product}")
     for companion in ("CIM", "ARB"):
         want = companion in expected.get("companions", [])
         got = f"`{companion}` moves to" in out
