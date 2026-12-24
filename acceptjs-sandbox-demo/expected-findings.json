@@ -5,12 +5,18 @@
   "expected": {
     "product": "Accept.js",
     "companions": [],
-    "integration": "Accept.dispatchData tokenizes in the browser; server charges opaqueData with createTransactionRequest",
-    "scan": "Shop HTML is merchant chrome. Score Accept.js from public/checkout.html and src/index.js: Accept.dispatchData, opaqueData, jstest.authorize.net.",
+    "integration": "Accept.dispatchData tokenizes in the browser; server charges opaqueData with createTransactionRequest, and can authOnlyTransaction, priorAuthCaptureTransaction, refundTransaction, and voidTransaction",
+    "scan": "Shop HTML is merchant chrome. Score Accept.js from public/checkout.html and src/index.js: Accept.dispatchData, opaqueData, jstest.authorize.net. Follow-on types are priorAuthCaptureTransaction, refundTransaction, and voidTransaction.",
     "fields": [
       "Accept.dispatchData",
       "opaqueData",
       "ANET_PUBLIC_CLIENT_KEY"
+    ],
+    "follow_on_fields": [
+      "authOnlyTransaction",
+      "priorAuthCaptureTransaction",
+      "refundTransaction",
+      "voidTransaction"
     ],
     "anet_refund_note": true,
     "not_present": [

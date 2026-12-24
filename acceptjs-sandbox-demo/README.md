@@ -1,6 +1,6 @@
 # Accept.js sandbox demo
 
-Accept.js runs **locally**. Wrangler serves this page on your machine. The page loads `https://jstest.authorize.net/v1/Accept.js`, tokenizes the card in the browser, and sends only opaque data to the local Worker. The Worker charges that token at `https://apitest.authorize.net/xml/v1/request.api`. The Worker never receives the card number. No deploy is required.
+Accept.js runs **locally**. Wrangler serves this page on your machine. The page loads `https://jstest.authorize.net/v1/Accept.js`, tokenizes the card in the browser, and sends only opaque data to the local Worker. The Worker charges that token at `https://apitest.authorize.net/xml/v1/request.api`. Checkout can send `authCaptureTransaction` or `authOnlyTransaction`. The confirmation page can then send `priorAuthCaptureTransaction`, `refundTransaction`, or `voidTransaction`. The Worker never receives the card number. A refund uses the last four digits and expiration saved in the browser receipt. No deploy is required.
 
 ## The order
 
@@ -47,5 +47,6 @@ npx wrangler dev
 6. Open `/api/health` on that same origin. `secretsConfigured` must be `true`.
 7. Add items to the cart, open **Checkout**, enter an Authorize.Net sandbox test card, expiration `MM/YY`, and card code, then choose **Pay now**.
 8. An approved sale opens the confirmation page with the invoice and transaction id. Confirm it in the sandbox merchant interface.
+9. Use **Authorize only** when you want a later **Capture**. After an approved sale, the confirmation page can **Refund** or **Void**. Those follow-on calls stay on Authorize.Net sandbox.
 
 Linux or macOS: `bash ./scripts/enter-sandbox-secrets.sh`, then `bash ./scripts/check-secret-names.sh`, then the same `npm install` and `npx wrangler dev`.

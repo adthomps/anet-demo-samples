@@ -8,7 +8,7 @@ Each demo folder has `expected-findings.json`: the Authorize.Net product the sca
 ANET_SAMPLES_DIR=/path/to/anet-demo-samples python -m unittest tests.test_samples -v
 ```
 
-With the MCP 0.8.0 scanner that names AIM for `transact.dll`, ANET API for XML or JSON `createTransactionRequest`, and Accept Customer for `getHostedProfilePageRequest`, all 51 checks pass. `KNOWN_GAPS` in the test is empty. SOAP stays on ARB and CIM. AIM and ANET API scoring also checks that gathered excerpts show capture, refund, and void.
+With the MCP 0.8.0 scanner that names AIM for `transact.dll`, ANET API for XML or JSON `createTransactionRequest`, and Accept Customer for `getHostedProfilePageRequest`, all 59 checks pass. `KNOWN_GAPS` in the test is empty. SOAP stays on ARB and CIM. AIM, ANET API, Accept.js, and Accept Hosted scoring also checks that gathered excerpts show capture, refund, and void. JWT form, locale, origin, checkout layout, and Simple Checkout amount mode stay unanswered unless the scan shows them or the user answers.
 
 Each demo now has merchant shop pages. Score the payment method from the Worker, form posts, script URLs, and the field names in `expected-findings.json`, not from the catalog chrome.
 

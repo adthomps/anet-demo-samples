@@ -1,5 +1,5 @@
 import { buildWholesaleOrder, catalogPayload, newInvoice, readCart, readCustomer } from "./order.js";
-import { orderTransactionRequest } from "./request.js";
+import { followOnTransactionRequest, orderTransactionRequest } from "./request.js";
 
 const SANDBOX_API = "https://apitest.authorize.net/xml/v1/request.api";
 
@@ -36,7 +36,23 @@ export default {
     }
 
     if (url.pathname === "/api/charge" && request.method === "POST") {
-      return charge(request, env);
+      return charge(request, env, "authCaptureTransaction");
+    }
+
+    if (url.pathname === "/api/auth-only" && request.method === "POST") {
+      return charge(request, env, "authOnlyTransaction");
+    }
+
+    if (url.pathname === "/api/capture" && request.method === "POST") {
+      return followOn(request, env, "priorAuthCaptureTransaction");
+    }
+
+    if (url.pathname === "/api/refund" && request.method === "POST") {
+      return followOn(request, env, "refundTransaction");
+    }
+
+    if (url.pathname === "/api/void" && request.method === "POST") {
+      return followOn(request, env, "voidTransaction");
     }
 
     return env.ASSETS.fetch(request);
@@ -64,7 +80,7 @@ function acceptConfig(env) {
   });
 }
 
-async function charge(request, env) {
+async function charge(request, env, transactionType) {
   if (!secretsReady(env)) {
     return json(
       {
@@ -111,13 +127,18 @@ async function charge(request, env) {
         name: String(env.ANET_API_LOGIN_ID).trim(),
         transactionKey: String(env.ANET_TRANSACTION_KEY).trim(),
       },
-      transactionRequest: orderTransactionRequest(order, invoice, { opaqueData: { dataDescriptor: descriptor, dataValue: value } }),
+      transactionRequest: orderTransactionRequest(
+        order,
+        invoice,
+        { opaqueData: { dataDescriptor: descriptor, dataValue: value } },
+        transactionType,
+      ),
     },
   };
 
   console.log(
     JSON.stringify({
-      event: "acceptjs_charge_requested",
+      event: transactionType === "authOnlyTransaction" ? "acceptjs_auth_only_requested" : "acceptjs_charge_requested",
       amount,
       invoice,
       apiUrl: endpoint,
@@ -138,10 +159,69 @@ async function charge(request, env) {
     ok: messages.resultCode === "Ok" && tx.responseCode === "1",
     amount,
     invoice,
+    saleType: transactionType,
     resultCode: messages.resultCode,
     responseCode: tx.responseCode,
     transId: tx.transId,
     authCode: tx.authCode,
+    responseReasonDescription: tx.errors?.[0]?.errorText || tx.messages?.[0]?.description,
+  });
+}
+
+async function followOn(request, env, transactionType) {
+  if (!secretsReady(env)) {
+    return json(
+      {
+        error: "Sandbox secrets are not configured",
+        required: ["ANET_API_LOGIN_ID", "ANET_TRANSACTION_KEY", "ANET_PUBLIC_CLIENT_KEY"],
+      },
+      503,
+    );
+  }
+  if (apiUrl(env) !== SANDBOX_API) {
+    return json({ error: "This demo uses only Authorize.Net sandbox endpoints" }, 500);
+  }
+  let payload;
+  try {
+    payload = await request.json();
+  } catch {
+    return json({ error: "Request body must be JSON" }, 400);
+  }
+  const refTransId = String(payload.transId || "").trim();
+  const amount = String(payload.amount || "").trim();
+  const cardLast4 = String(payload.cardLast4 || "").trim();
+  const expirationDate = String(payload.expiration || "").trim();
+  if (!/^\d+$/.test(refTransId)) return json({ error: "transId is required" }, 400);
+  if ((transactionType === "priorAuthCaptureTransaction" || transactionType === "refundTransaction") && !/^\d+\.\d{2}$/.test(amount)) {
+    return json({ error: "amount is required" }, 400);
+  }
+  if (transactionType === "refundTransaction" && (!/^\d{4}$/.test(cardLast4) || !expirationDate)) {
+    return json({ error: "cardLast4 and expiration are required" }, 400);
+  }
+  const apiBody = {
+    createTransactionRequest: {
+      merchantAuthentication: {
+        name: String(env.ANET_API_LOGIN_ID).trim(),
+        transactionKey: String(env.ANET_TRANSACTION_KEY).trim(),
+      },
+      transactionRequest: followOnTransactionRequest({ transactionType, amount, refTransId, cardLast4, expirationDate }),
+    },
+  };
+  console.log(JSON.stringify({ event: "acceptjs_follow_on_requested", transactionType, transId: refTransId }));
+  const result = await readGatewayJson(await fetch(apiUrl(env), {
+    method: "POST",
+    headers: { "content-type": "application/json" },
+    body: JSON.stringify(apiBody),
+  }));
+  const tx = result?.transactionResponse || {};
+  const messages = result?.messages || {};
+  return json({
+    ok: messages.resultCode === "Ok" && tx.responseCode === "1",
+    transactionType,
+    amount: transactionType === "voidTransaction" ? undefined : amount,
+    transId: tx.transId || refTransId,
+    resultCode: messages.resultCode,
+    responseCode: tx.responseCode,
     responseReasonDescription: tx.errors?.[0]?.errorText || tx.messages?.[0]?.description,
   });
 }
