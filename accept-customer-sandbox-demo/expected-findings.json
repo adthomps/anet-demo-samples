@@ -3,16 +3,17 @@
   "sample": "accept-customer-sandbox-demo",
   "merchant": "Harbor and Co.",
   "expected": {
-    "product": null,
+    "product": "Accept Customer",
     "product_must_not_be": [
-      "Invoicing"
+      "SIM",
+      "Unified Checkout"
     ],
     "companions": [
       "CIM"
     ],
     "cim_arb_ack": true,
     "integration": "Server calls getHostedProfilePageRequest for an existing customer profile; no charge",
-    "scan": "Account HTML is merchant chrome. Score CIM from getHostedProfilePageRequest and customerProfileId. This folder does not charge.",
+    "scan": "Account HTML is merchant chrome. Score Accept Customer from getHostedProfilePageRequest and customerProfileId. Keep CIM as the companion. This folder does not charge.",
     "fields": [
       "getHostedProfilePageRequest",
       "customerProfileId"

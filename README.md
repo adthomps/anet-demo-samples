@@ -65,7 +65,7 @@ Open the URL Wrangler prints, then open `/api/health` on that same origin. API d
 
 The folder doubles as a test set for the ANET to VAS SMB MCP scanner.
 
-- Each demo has `expected-findings.json`: the Authorize.Net product the scanner should name, CIM or ARB companions, and the notes it must raise, such as refunds staying on Authorize.Net. AIM is `transact.dll`. ANET API is XML or JSON `createTransactionRequest`. SOAP is for ARB and CIM.
+- Each demo has `expected-findings.json`: the Authorize.Net product the scanner should name, CIM or ARB companions, and the notes it must raise, such as refunds staying on Authorize.Net. AIM is `transact.dll`. ANET API is XML or JSON `createTransactionRequest`. SOAP is for ARB and CIM. Accept Customer is named Accept Customer, keeps CIM, and locks to TMS REST manage with no charge. A later VAS replacement is JWT only: P12 certificate, shared secret key pair, or REST Client SDK. Ask which form. HTTP Signature is out.
 - `npm test` at this level runs every demo's own tests, one folder at a time. Nothing is installed or shared between folders.
 - `npm run check:secrets` lists any local `.dev.vars` (they stay out of Git) and fails if a credential value appears in a file that would be shared.
 - `npm run pack` builds a clean copy in `dist/anet-demos/` with no `.dev.vars`, `node_modules`, `.wrangler`, or archives, writes `MANIFEST.json` with each file's SHA-256, and runs the secret check on the copy. That copy is what goes to GitHub.

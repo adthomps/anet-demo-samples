@@ -1,6 +1,6 @@
 # Scoring the MCP scanner
 
-Each demo folder has `expected-findings.json`: the Authorize.Net product the scanner should name, any CIM or ARB companion, and the notes it must raise. AIM is the name-value `transact.dll` API. ANET API is XML or JSON `createTransactionRequest`. SOAP is for ARB and CIM.
+Each demo folder has `expected-findings.json`: the Authorize.Net product the scanner should name, any CIM or ARB companion, and the notes it must raise. AIM is the name-value `transact.dll` API. ANET API is XML or JSON `createTransactionRequest`. SOAP is for ARB and CIM. Accept Customer is named Accept Customer, keeps CIM, and locks to TMS REST manage with no charge. A later VAS replacement is JWT only.
 
 `mcp/test_samples.py` scores the scanner against these files. Copy it into the MCP repo's `tests/` folder (or run it from there) and point it at this checkout:
 
@@ -8,7 +8,7 @@ Each demo folder has `expected-findings.json`: the Authorize.Net product the sca
 ANET_SAMPLES_DIR=/path/to/anet-demo-samples python -m unittest tests.test_samples -v
 ```
 
-With the MCP scanner that names AIM for `transact.dll` and ANET API for XML or JSON `createTransactionRequest`, all 41 checks pass. `KNOWN_GAPS` in the test is empty. SOAP stays on ARB and CIM.
+With the MCP 0.8.0 scanner that names AIM for `transact.dll`, ANET API for XML or JSON `createTransactionRequest`, and Accept Customer for `getHostedProfilePageRequest`, all 43 checks pass. `KNOWN_GAPS` in the test is empty. SOAP stays on ARB and CIM.
 
 Each demo now has merchant shop pages. Score the payment method from the Worker, form posts, script URLs, and the field names in `expected-findings.json`, not from the catalog chrome.
 
