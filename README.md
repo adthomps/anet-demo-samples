@@ -70,6 +70,6 @@ The folder doubles as a test set for the ANET to VAS SMB MCP scanner.
 - `npm run check:secrets` lists any local `.dev.vars` (they stay out of Git) and fails if a credential value appears in a file that would be shared.
 - `npm run pack` builds a clean copy in `dist/anet-demos/` with no `.dev.vars`, `node_modules`, `.wrangler`, or archives, writes `MANIFEST.json` with each file's SHA-256, and runs the secret check on the copy. That copy is what goes to GitHub.
 
-Scan each folder on its own. The shop pages are merchant HTML. The method lives in the Worker, form posts, script URLs, and field names listed in that folder's `expected-findings.json`.
+Scan each folder on its own. The shop pages are merchant HTML. The method lives in the Worker, form posts, script URLs, and field names listed in that folder's `expected-findings.json`. AIM and ANET API also show follow-on capture, refund, and void on Authorize.Net.
 
 Not covered yet: ARB, Silent Post, Relay Response, eCheck, Apple Pay / Google Pay, and ISV plugins (for example WooCommerce). Add a small demo for each before scoring those findings.

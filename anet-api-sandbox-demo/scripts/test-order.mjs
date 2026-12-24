@@ -61,9 +61,60 @@ test("the JSON charge sends the full order in schema order", async () => {
   const body = await response.json();
   const tr = JSON.parse(calls[0].body).createTransactionRequest.transactionRequest;
   checkRequest(tr);
+  assert.equal(tr.transactionType, "authCaptureTransaction");
   assert.equal(Object.keys(tr)[2], "payment");
   assert.equal(body.ok, true);
   assert.equal(body.amount, "37.94");
+  assert.equal(body.cardLast4, "1111");
+});
+
+test("ANET API follow-on routes send authOnly, priorAuthCapture, refund, and void", async () => {
+  const reply = JSON.stringify({ messages: { resultCode: "Ok" }, transactionResponse: { responseCode: "1", transId: "60000000002" } });
+  const calls = captureGateway(reply);
+  const auth = await worker.fetch(
+    new Request("http://local/api/auth-only", {
+      method: "POST",
+      body: JSON.stringify({ cardNumber: "4111111111111111", expiration: "2028-12", cardCode: "123" }),
+    }),
+    env,
+  );
+  assert.equal((await auth.json()).saleType, "authOnlyTransaction");
+  assert.equal(JSON.parse(calls[0].body).createTransactionRequest.transactionRequest.transactionType, "authOnlyTransaction");
+
+  await worker.fetch(
+    new Request("http://local/api/capture", {
+      method: "POST",
+      body: JSON.stringify({ transId: "60000000002", amount: "37.94" }),
+    }),
+    env,
+  );
+  const capture = JSON.parse(calls[1].body).createTransactionRequest.transactionRequest;
+  assert.equal(capture.transactionType, "priorAuthCaptureTransaction");
+  assert.equal(capture.refTransId, "60000000002");
+  assert.equal(capture.amount, "37.94");
+
+  await worker.fetch(
+    new Request("http://local/api/refund", {
+      method: "POST",
+      body: JSON.stringify({ transId: "60000000002", amount: "37.94", cardLast4: "1111", expiration: "2028-12" }),
+    }),
+    env,
+  );
+  const refund = JSON.parse(calls[2].body).createTransactionRequest.transactionRequest;
+  assert.equal(refund.transactionType, "refundTransaction");
+  assert.equal(refund.payment.creditCard.cardNumber, "1111");
+  assert.deepEqual(Object.keys(refund), ["transactionType", "amount", "payment", "refTransId"]);
+
+  await worker.fetch(
+    new Request("http://local/api/void", {
+      method: "POST",
+      body: JSON.stringify({ transId: "60000000002" }),
+    }),
+    env,
+  );
+  const voided = JSON.parse(calls[3].body).createTransactionRequest.transactionRequest;
+  assert.equal(voided.transactionType, "voidTransaction");
+  assert.equal(voided.refTransId, "60000000002");
 });
 
 test("the catalog route lists Harbor and Co. products", async () => {
