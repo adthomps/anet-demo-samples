@@ -39,16 +39,23 @@ def sample_dirs() -> list[Path]:
     return sorted(p for p in SAMPLES.iterdir() if (p / "expected-findings.json").is_file())
 
 
-def inventory(folder: Path) -> str:
+def gather(folder: Path) -> tuple[str, str]:
     files, meta = SupervisedToolHandler().collect_excerpts(str(folder))
     if meta.get("error"):
         raise AssertionError(f"gather failed for {folder.name}: {meta.get('error')}")
-    return InventoryToolHandler().inventory_anet_integration(files)
+    excerpts = json.loads(files) if isinstance(files, str) else files
+    source = "\n".join(str(item.get("excerpt") or "") for item in excerpts)
+    return InventoryToolHandler().inventory_anet_integration(files), source
+
+
+def inventory(folder: Path) -> str:
+    out, _source = gather(folder)
+    return out
 
 
 def score(folder: Path) -> dict[str, tuple[bool, str]]:
     expected = json.loads((folder / "expected-findings.json").read_text(encoding="utf-8"))["expected"]
-    out = inventory(folder)
+    out, source = gather(folder)
     found = re.search(r"Detected product: `([^`]+)`", out)
     product = found.group(1) if found else ""
     results: dict[str, tuple[bool, str]] = {}
@@ -64,6 +71,8 @@ def score(folder: Path) -> dict[str, tuple[bool, str]]:
         results["refund_note"] = ("refunded, voided, or captured on Authorize.Net" in out, "refund-on-ANET note missing")
     if expected.get("cim_arb_ack"):
         results["cim_arb_ack"] = ("official PCI-compliant data transfer" in out, "CIM/ARB data-transfer note missing")
+    for field in expected.get("follow_on_fields", []):
+        results[f"follow_on:{field}"] = (field in source, f"follow-on field {field} missing from gathered excerpts")
     return results
 
 

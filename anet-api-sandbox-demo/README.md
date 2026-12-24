@@ -1,6 +1,6 @@
 # ANET API sandbox demo
 
-The JSON API demo runs **locally**. Wrangler serves this page on your machine. The page sends the card to the local Worker. The Worker sends JSON `createTransactionRequest` to `https://apitest.authorize.net/xml/v1/request.api`. That is the Authorize.Net Payment API (XML or JSON). It is not AIM, which posts name-value fields to `transact.dll`. SOAP is not used here; SOAP applies to ARB and CIM. No deploy is required.
+The JSON API demo runs **locally**. Wrangler serves this page on your machine. The page sends the card to the local Worker. The Worker sends JSON `createTransactionRequest` to `https://apitest.authorize.net/xml/v1/request.api`. Checkout can send `authCaptureTransaction` or `authOnlyTransaction`. The confirmation page can then send `priorAuthCaptureTransaction`, `refundTransaction`, or `voidTransaction`. That is the Authorize.Net Payment API (XML or JSON). It is not AIM, which posts name-value fields to `transact.dll`. SOAP is not used here; SOAP applies to ARB and CIM. No deploy is required.
 
 ## The order
 
@@ -46,5 +46,6 @@ npx wrangler dev
 6. Open `/api/health` on that same origin. `secretsConfigured` must be `true` and `apiUrl` must be the `apitest.authorize.net` URL.
 7. Add items to the cart, open **Checkout**, enter an Authorize.Net sandbox test card, expiration `YYYY-MM` (for example `2028-12`), and card code, then choose **Pay now**.
 8. An approved sale opens the confirmation page with the invoice and transaction id. Confirm it in the sandbox merchant interface.
+9. Use **Authorize only** when you want a later **Capture**. After an approved sale, the confirmation page can **Refund** or **Void**. Those follow-on calls stay on Authorize.Net sandbox.
 
 Linux or macOS: `bash ./scripts/enter-sandbox-secrets.sh`, then `bash ./scripts/check-secret-names.sh`, then the same `npm install` and `npx wrangler dev`.

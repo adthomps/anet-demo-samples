@@ -3,10 +3,10 @@
  * Key order follows the Authorize.Net schema, which the JSON API enforces.
  */
 
-export function orderTransactionRequest(order, invoice, payment) {
+export function orderTransactionRequest(order, invoice, payment, transactionType = "authCaptureTransaction") {
   const customer = order.customer;
   const request = {
-    transactionType: "authCaptureTransaction",
+    transactionType,
     amount: order.amount,
   };
   if (payment) {
@@ -46,4 +46,16 @@ function address(customer) {
     zip: customer.zip,
     country: customer.country,
   };
+}
+
+export function followOnTransactionRequest({ transactionType, amount, refTransId, cardLast4, expirationDate }) {
+  const request = { transactionType };
+  if (transactionType === "priorAuthCaptureTransaction" || transactionType === "refundTransaction") {
+    request.amount = amount;
+  }
+  if (transactionType === "refundTransaction") {
+    request.payment = { creditCard: { cardNumber: cardLast4, expirationDate } };
+  }
+  request.refTransId = refTransId;
+  return request;
 }

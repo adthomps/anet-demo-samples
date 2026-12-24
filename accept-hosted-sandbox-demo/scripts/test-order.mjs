@@ -55,10 +55,70 @@ test("the hosted token carries the full order and a Pay 37.94 button", async () 
   const body = await response.json();
   const req = JSON.parse(calls[0].body).getHostedPaymentPageRequest;
   checkRequest(req.transactionRequest);
+  assert.equal(req.transactionRequest.transactionType, "authCaptureTransaction");
   const button = req.hostedPaymentSettings.setting.find((s) => s.settingName === "hostedPaymentButtonOptions");
   assert.equal(JSON.parse(button.settingValue).text, "Pay 37.94");
   assert.equal(body.token, "tok");
+  assert.equal(body.saleType, "authCaptureTransaction");
   assert.match(body.invoice, /^HC\d{8}$/);
+});
+
+test("Accept Hosted follow-on routes send authOnly, priorAuthCapture, refund, and void", async () => {
+  const tokenReply = JSON.stringify({ messages: { resultCode: "Ok" }, token: "tok" });
+  const txReply = JSON.stringify({ messages: { resultCode: "Ok" }, transactionResponse: { responseCode: "1", transId: "60000000002" } });
+  const calls = [];
+  globalThis.fetch = async (url, init) => {
+    calls.push({ url, body: init.body });
+    const payload = JSON.parse(init.body);
+    return new Response(payload.getHostedPaymentPageRequest ? tokenReply : txReply);
+  };
+
+  const auth = await worker.fetch(
+    new Request("https://local/api/hosted-token", {
+      method: "POST",
+      headers: { "content-type": "application/json" },
+      body: JSON.stringify({ saleType: "authOnlyTransaction" }),
+    }),
+    env,
+  );
+  const authBody = await auth.json();
+  assert.equal(authBody.saleType, "authOnlyTransaction");
+  assert.equal(JSON.parse(calls[0].body).getHostedPaymentPageRequest.transactionRequest.transactionType, "authOnlyTransaction");
+
+  await worker.fetch(
+    new Request("https://local/api/capture", {
+      method: "POST",
+      body: JSON.stringify({ transId: "60000000002", amount: "37.94" }),
+    }),
+    env,
+  );
+  const capture = JSON.parse(calls[1].body).createTransactionRequest.transactionRequest;
+  assert.equal(capture.transactionType, "priorAuthCaptureTransaction");
+  assert.equal(capture.refTransId, "60000000002");
+  assert.equal(capture.amount, "37.94");
+
+  await worker.fetch(
+    new Request("https://local/api/refund", {
+      method: "POST",
+      body: JSON.stringify({ transId: "60000000002", amount: "37.94", cardLast4: "1111", expiration: "2028-12" }),
+    }),
+    env,
+  );
+  const refund = JSON.parse(calls[2].body).createTransactionRequest.transactionRequest;
+  assert.equal(refund.transactionType, "refundTransaction");
+  assert.equal(refund.payment.creditCard.cardNumber, "1111");
+  assert.deepEqual(Object.keys(refund), ["transactionType", "amount", "payment", "refTransId"]);
+
+  await worker.fetch(
+    new Request("https://local/api/void", {
+      method: "POST",
+      body: JSON.stringify({ transId: "60000000002" }),
+    }),
+    env,
+  );
+  const voided = JSON.parse(calls[3].body).createTransactionRequest.transactionRequest;
+  assert.equal(voided.transactionType, "voidTransaction");
+  assert.equal(voided.refTransId, "60000000002");
 });
 
 test("the catalog route lists Harbor and Co. products", async () => {

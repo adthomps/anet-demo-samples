@@ -36,3 +36,17 @@ export function aimOrderFields(order, invoice) {
   }
   return fields;
 }
+
+export function aimFollowOnFields({ type, transId, amount, cardLast4 }) {
+  const fields = [
+    ["x_type", type],
+    ["x_trans_id", transId],
+  ];
+  if (type === "PRIOR_AUTH_CAPTURE" || type === "CREDIT") {
+    fields.push(["x_amount", amount]);
+  }
+  if (type === "CREDIT") {
+    fields.push(["x_card_num", cardLast4]);
+  }
+  return fields;
+}

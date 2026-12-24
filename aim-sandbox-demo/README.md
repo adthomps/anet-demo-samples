@@ -1,6 +1,6 @@
 # AIM sandbox demo
 
-AIM runs **locally**. Wrangler serves this page on your machine. The page sends the card to the local Worker. The Worker posts a name-value `AUTH_CAPTURE` to `https://test.authorize.net/gateway/transact.dll` and shows the response code and transaction id. AIM is that name-value API. The JSON `createTransactionRequest` demo is ANET API, not AIM. No deploy is required.
+AIM runs **locally**. Wrangler serves this page on your machine. The page sends the card to the local Worker. The Worker posts a name-value `AUTH_CAPTURE` to `https://test.authorize.net/gateway/transact.dll` and shows the response code and transaction id. Checkout can also send `AUTH_ONLY`. The confirmation page can then `PRIOR_AUTH_CAPTURE`, `CREDIT`, or `VOID` that transaction id. AIM is that name-value API. The JSON `createTransactionRequest` demo is ANET API, not AIM. No deploy is required.
 
 ## The order
 
@@ -46,5 +46,6 @@ npx wrangler dev
 6. Open `/api/health` on that same origin. `secretsConfigured` must be `true`.
 7. Add items to the cart, open **Checkout**, enter an Authorize.Net sandbox test card, expiration `MMYY`, and card code, then choose **Pay now**.
 8. An approved sale opens the confirmation page with the invoice and transaction id. A decline opens the checkout problem page. Confirm the sale in the sandbox merchant interface.
+9. Use **Authorize only** when you want a later **Capture**. After an approved sale, the confirmation page can **Refund** or **Void**. Those follow-on calls stay on Authorize.Net sandbox.
 
 Linux or macOS: `bash ./scripts/enter-sandbox-secrets.sh`, then `bash ./scripts/check-secret-names.sh`, then the same `npm install` and `npx wrangler dev`.

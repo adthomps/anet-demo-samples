@@ -5,11 +5,17 @@
   "expected": {
     "product": "Accept Hosted",
     "companions": [],
-    "integration": "Server calls getHostedPaymentPageRequest; page posts the token into an iframe with IFrameCommunicator",
-    "scan": "Shop HTML is merchant chrome. Score Accept Hosted from getHostedPaymentPageRequest, hostedPaymentIFrameCommunicatorUrl, and IFrameCommunicator.html.",
+    "integration": "Server calls getHostedPaymentPageRequest for authCaptureTransaction or authOnlyTransaction; page posts the token into an iframe with IFrameCommunicator. Follow-ons use createTransactionRequest priorAuthCaptureTransaction, refundTransaction, and voidTransaction",
+    "scan": "Shop HTML is merchant chrome. Score Accept Hosted from getHostedPaymentPageRequest, hostedPaymentIFrameCommunicatorUrl, and IFrameCommunicator.html. Follow-on types are priorAuthCaptureTransaction, refundTransaction, and voidTransaction.",
     "fields": [
       "getHostedPaymentPageRequest",
       "hostedPaymentIFrameCommunicatorUrl"
+    ],
+    "follow_on_fields": [
+      "authOnlyTransaction",
+      "priorAuthCaptureTransaction",
+      "refundTransaction",
+      "voidTransaction"
     ],
     "anet_refund_note": true,
     "not_present": [

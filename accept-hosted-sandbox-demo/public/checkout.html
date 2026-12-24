@@ -38,6 +38,7 @@
             <label>ZIP <input name="zip" required value="98101" /></label>
           </div>
             <button id="pay-button" type="submit">Continue to secure payment</button>
+            <button id="auth-button" class="quiet" type="button">Authorize only</button>
           </form>
           <iframe id="hosted-frame" name="hosted_payment" title="Authorize.Net payment form" hidden></iframe>
           <form id="token-form" method="post" target="hosted_payment" hidden></form>
@@ -107,26 +108,31 @@
             amount: response.totalAmount || (quote && quote.amount) || "",
             transId: response.transId || "",
             email: form.email.value,
+            saleType: tokenForm.dataset.saleType || "authCaptureTransaction",
+            cardLast4: String(response.accountNumber || "").replace(/\D/g, "").slice(-4),
           });
           location.href = response.responseCode === "1" ? "/confirmation" : "/error?reason=declined";
         },
       };
-      form.addEventListener("submit", async (event) => {
-        event.preventDefault();
+      async function openHosted(saleType) {
+        if (!form.reportValidity()) return;
         const status = document.getElementById("status");
         const payButton = document.getElementById("pay-button");
+        const authButton = document.getElementById("auth-button");
         payButton.disabled = true;
+        authButton.disabled = true;
         status.textContent = "Opening the secure payment form.";
         try {
           const response = await fetch("/api/hosted-token", {
             method: "POST",
             headers: { "content-type": "application/json" },
-            body: JSON.stringify({ ...customerFrom(form), items: HarborStore.readCart() }),
+            body: JSON.stringify({ ...customerFrom(form), items: HarborStore.readCart(), saleType }),
           });
           const body = await response.json();
           if (!response.ok) throw new Error(body.error || "The payment form could not be opened.");
           tokenForm.action = body.action;
           tokenForm.dataset.invoice = body.invoice || "";
+          tokenForm.dataset.saleType = body.saleType || saleType;
           tokenForm.replaceChildren();
           const input = document.createElement("input");
           input.type = "hidden";
@@ -139,7 +145,15 @@
         } catch (error) {
           status.textContent = error instanceof Error ? error.message : "The payment form could not be opened.";
           payButton.disabled = false;
+          authButton.disabled = false;
         }
+      }
+      form.addEventListener("submit", async (event) => {
+        event.preventDefault();
+        await openHosted("authCaptureTransaction");
+      });
+      document.getElementById("auth-button").addEventListener("click", async () => {
+        await openHosted("authOnlyTransaction");
       });
     </script>
   </body>

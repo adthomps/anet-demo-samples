@@ -42,6 +42,7 @@
             <label>Expiration (MM/YY) <input name="expiration" placeholder="12/28" required /></label>
             <label>Card code <input name="cardCode" autocomplete="cc-csc" inputmode="numeric" required /></label>
             <button id="pay-button" type="submit">Pay now</button>
+            <button id="auth-button" class="quiet" type="button">Authorize only</button>
           </form>
         </div>
       </div>
@@ -133,11 +134,13 @@
         if (!window.Accept) await loadScript(clientConfig.acceptJsUrl);
         await waitForAcceptReady();
       }
-      form.addEventListener("submit", async (event) => {
-        event.preventDefault();
+      async function sendSale(path) {
+        if (!form.reportValidity()) return;
         const status = document.getElementById("status");
         const payButton = document.getElementById("pay-button");
+        const authButton = document.getElementById("auth-button");
         payButton.disabled = true;
+        authButton.disabled = true;
         status.textContent = "Securing the card.";
         try {
           await ensureAccept();
@@ -163,7 +166,7 @@
             );
           });
           status.textContent = "Sending the payment.";
-          const response = await fetch("/api/charge", {
+          const response = await fetch(path, {
             method: "POST",
             headers: { "content-type": "application/json" },
             body: JSON.stringify({
@@ -181,12 +184,23 @@
             amount: payload.amount,
             transId: payload.transId,
             email: form.email.value,
+            saleType: payload.saleType,
+            cardLast4: form.cardNumber.value.replace(/\s+/g, "").slice(-4),
+            expiration: form.expiration.value.trim(),
           });
           location.href = payload.ok ? "/confirmation" : "/error?reason=declined";
         } catch (error) {
           status.textContent = error instanceof Error ? error.message : "The payment did not go through.";
           payButton.disabled = false;
+          authButton.disabled = false;
         }
+      }
+      form.addEventListener("submit", async (event) => {
+        event.preventDefault();
+        await sendSale("/api/charge");
+      });
+      document.getElementById("auth-button").addEventListener("click", async () => {
+        await sendSale("/api/auth-only");
       });
     </script>
   </body>

@@ -1,6 +1,6 @@
 # Accept Hosted sandbox demo
 
-Accept Hosted runs **locally**, with one extra flag. Wrangler serves this page on your machine. The Worker calls `getHostedPaymentPageRequest` on `https://apitest.authorize.net/xml/v1/request.api` and the page posts the token into an iframe at `https://test.authorize.net/payment/payment`.
+Accept Hosted runs **locally**, with one extra flag. Wrangler serves this page on your machine. The Worker calls `getHostedPaymentPageRequest` on `https://apitest.authorize.net/xml/v1/request.api` and the page posts the token into an iframe at `https://test.authorize.net/payment/payment`. Checkout can request `authCaptureTransaction` or `authOnlyTransaction`. The confirmation page can then send `priorAuthCaptureTransaction`, `refundTransaction`, or `voidTransaction`. This store never sees the full card number. A refund uses the last four digits from the hosted response when they are present, and asks for last four and expiration when they are not.
 
 Authorize.Net requires the iframe communicator page to be **https**. Use the local HTTPS command below and accept the browser certificate warning. No deploy is required.
 
@@ -48,6 +48,7 @@ npx wrangler dev --local-protocol https
 6. Open `/api/health` on that same origin. `secretsConfigured` must be `true`.
 7. Add items to the cart, open **Checkout**, and choose **Continue to secure payment**. The Authorize.Net payment form loads in the iframe. Complete it with a sandbox test card.
 8. An approved sale opens the confirmation page with the invoice and transaction id. Confirm the sale in the sandbox merchant interface.
+9. Use **Authorize only** when you want a later **Capture**. After an approved sale, the confirmation page can **Refund** or **Void**. If the hosted response did not include the last four digits or expiration, enter them before **Refund**. Those follow-on calls stay on Authorize.Net sandbox.
 
 Plain `npx wrangler dev` (http) can still request a token, but the hosted form's communicator will not accept an `http://` page. Use the HTTPS command for the full iframe.
 

@@ -32,8 +32,8 @@ Node.js **22.19 or newer** is required (`node -v`). Wrangler 4.175 will refuse o
 | [simplecheckout-qrcode-sandbox-demo](simplecheckout-qrcode-sandbox-demo) | `npx wrangler dev` | Same catalog card with a QR image of that payment link, drawn locally |
 | [aim-sandbox-demo](aim-sandbox-demo) | `npx wrangler dev` | Same wholesale order. Enter a sandbox card and choose **Pay 37.94**; the Worker posts the AIM sale |
 | [anet-api-sandbox-demo](anet-api-sandbox-demo) | `npx wrangler dev` | Same wholesale order. **Pay 37.94** sends JSON ANET API `createTransactionRequest` with line items, tax, and freight |
-| [acceptjs-sandbox-demo](acceptjs-sandbox-demo) | `npx wrangler dev` | Same wholesale order. Accept.js tokenizes, then the Worker charges 37.94 |
-| [accept-hosted-sandbox-demo](accept-hosted-sandbox-demo) | `npx wrangler dev --local-protocol https` | Same wholesale order in the hosted iframe, with a **Pay 37.94** button. Accept the local certificate warning |
+| [acceptjs-sandbox-demo](acceptjs-sandbox-demo) | `npx wrangler dev` | Same wholesale order. Accept.js tokenizes, then the Worker charges 37.94. Confirmation can capture, refund, or void |
+| [accept-hosted-sandbox-demo](accept-hosted-sandbox-demo) | `npx wrangler dev --local-protocol https` | Same wholesale order in the hosted iframe, with a **Pay 37.94** button. Accept the local certificate warning. Confirmation can capture, refund, or void |
 | [accept-customer-sandbox-demo](accept-customer-sandbox-demo) | `npx wrangler dev` | Harbor and Co. account page: saved cards and shipping. No charge. Needs `ANET_CUSTOMER_PROFILE_ID` |
 
 Each folder has its own `.dev.vars`. The SIM file does not work in the other folders. Signature Key demos and Transaction Key demos use different values from **API Credentials & Keys**.
@@ -70,6 +70,6 @@ The folder doubles as a test set for the ANET to VAS SMB MCP scanner.
 - `npm run check:secrets` lists any local `.dev.vars` (they stay out of Git) and fails if a credential value appears in a file that would be shared.
 - `npm run pack` builds a clean copy in `dist/anet-demos/` with no `.dev.vars`, `node_modules`, `.wrangler`, or archives, writes `MANIFEST.json` with each file's SHA-256, and runs the secret check on the copy. That copy is what goes to GitHub.
 
-Scan each folder on its own. The shop pages are merchant HTML. The method lives in the Worker, form posts, script URLs, and field names listed in that folder's `expected-findings.json`.
+Scan each folder on its own. The shop pages are merchant HTML. The method lives in the Worker, form posts, script URLs, and field names listed in that folder's `expected-findings.json`. AIM, ANET API, Accept.js, and Accept Hosted also show follow-on capture, refund, and void on Authorize.Net. The MCP still asks for JWT form, locale, origin, checkout layout, and Simple Checkout amount mode unless the scan shows those facts or the user answers them. A sample value is not an answer.
 
 Not covered yet: ARB, Silent Post, Relay Response, eCheck, Apple Pay / Google Pay, and ISV plugins (for example WooCommerce). Add a small demo for each before scoring those findings.

@@ -16,6 +16,16 @@
         <table>
           <tbody id="receipt-rows"></tbody>
         </table>
+        <p id="follow-on-status" role="status"></p>
+        <p id="refund-fields" hidden>
+          <label>Card last 4 <input id="refund-last4" maxlength="4" inputmode="numeric" /></label>
+          <label>Expiration <input id="refund-expiration" placeholder="YYYY-MM" /></label>
+        </p>
+        <p id="follow-on-actions" hidden>
+          <button id="capture-button" type="button" hidden>Capture</button>
+          <button id="refund-button" type="button" hidden>Refund</button>
+          <button id="void-button" class="quiet" type="button" hidden>Void</button>
+        </p>
         <p><a class="button" href="/">Continue shopping</a></p>
       </div>
     </main>
@@ -29,7 +39,9 @@
       } else {
         document.getElementById("receipt").hidden = false;
         document.getElementById("ok-line").textContent = receipt.ok
-          ? "Thank you. Your payment was approved."
+          ? (receipt.saleType === "authOnlyTransaction" && !receipt.captured
+            ? "Thank you. Your card was authorized."
+            : "Thank you. Your payment was approved.")
           : "The payment was not approved.";
         if (!receipt.ok) document.getElementById("ok-line").className = "banner bad";
         const rows = [
@@ -44,6 +56,59 @@
           return row;
         }));
         if (receipt.ok) HarborStore.writeCart([]);
+        if (receipt.ok && receipt.transId) {
+          const actions = document.getElementById("follow-on-actions");
+          const captureButton = document.getElementById("capture-button");
+          const refundButton = document.getElementById("refund-button");
+          const voidButton = document.getElementById("void-button");
+          const refundFields = document.getElementById("refund-fields");
+          actions.hidden = false;
+          const authOnly = receipt.saleType === "authOnlyTransaction" && !receipt.captured;
+          captureButton.hidden = !authOnly;
+          refundButton.hidden = authOnly;
+          voidButton.hidden = false;
+          refundFields.hidden = authOnly;
+          if (receipt.cardLast4) document.getElementById("refund-last4").value = receipt.cardLast4;
+          if (receipt.expiration) document.getElementById("refund-expiration").value = receipt.expiration;
+          async function sendFollowOn(path) {
+            const status = document.getElementById("follow-on-status");
+            const cardLast4 = receipt.cardLast4 || document.getElementById("refund-last4").value.trim();
+            const expiration = receipt.expiration || document.getElementById("refund-expiration").value.trim();
+            status.textContent = "Sending the follow-on.";
+            const response = await fetch(path, {
+              method: "POST",
+              headers: { "content-type": "application/json" },
+              body: JSON.stringify({
+                transId: receipt.transId,
+                amount: receipt.amount,
+                cardLast4,
+                expiration,
+              }),
+            });
+            const payload = await response.json();
+            if (!response.ok || !payload.ok) {
+              status.textContent = payload.error || payload.responseReasonDescription || "The follow-on was not approved.";
+              return;
+            }
+            if (path === "/api/capture") {
+              receipt.captured = true;
+              receipt.saleType = "authCaptureTransaction";
+              HarborStore.saveReceipt(receipt);
+              captureButton.hidden = true;
+              refundButton.hidden = false;
+              refundFields.hidden = false;
+            } else {
+              captureButton.hidden = true;
+              refundButton.hidden = true;
+              voidButton.hidden = true;
+              refundFields.hidden = true;
+            }
+            status.textContent = "Follow-on approved. Transaction " + (payload.transId || receipt.transId) + ".";
+          }
+          captureButton.addEventListener("click", () => sendFollowOn("/api/capture"));
+          refundButton.addEventListener("click", () => sendFollowOn("/api/refund"));
+          voidButton.addEventListener("click", () => sendFollowOn("/api/void"));
+        }
       }
     </script>
   </body>

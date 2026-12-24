@@ -1,5 +1,5 @@
 import { buildWholesaleOrder, catalogPayload, newInvoice, readCart, readCustomer } from "./order.js";
-import { orderTransactionRequest } from "./request.js";
+import { followOnTransactionRequest, orderTransactionRequest } from "./request.js";
 
 const SANDBOX_API = "https://apitest.authorize.net/xml/v1/request.api";
 const SANDBOX_PAYMENT_FORM = "https://test.authorize.net/payment/payment";
@@ -34,6 +34,18 @@ export default {
 
     if (url.pathname === "/api/hosted-token" && request.method === "POST") {
       return hostedToken(request, env);
+    }
+
+    if (url.pathname === "/api/capture" && request.method === "POST") {
+      return followOn(request, env, "priorAuthCaptureTransaction");
+    }
+
+    if (url.pathname === "/api/refund" && request.method === "POST") {
+      return followOn(request, env, "refundTransaction");
+    }
+
+    if (url.pathname === "/api/void" && request.method === "POST") {
+      return followOn(request, env, "voidTransaction");
     }
 
     if (url.pathname === "/IFrameCommunicator.html") {
@@ -81,6 +93,7 @@ async function hostedToken(request, env) {
   const order = { ...cart.order, customer: parsedCustomer.customer };
   const amount = order.amount;
   const invoice = newInvoice();
+  const transactionType = payload.saleType === "authOnlyTransaction" ? "authOnlyTransaction" : "authCaptureTransaction";
 
   const origin = new URL(request.url).origin;
   const communicatorUrl = `${origin}/IFrameCommunicator.html`;
@@ -91,7 +104,7 @@ async function hostedToken(request, env) {
         name: String(env.ANET_API_LOGIN_ID).trim(),
         transactionKey: String(env.ANET_TRANSACTION_KEY).trim(),
       },
-      transactionRequest: orderTransactionRequest(order, invoice, null),
+      transactionRequest: orderTransactionRequest(order, invoice, null, transactionType),
       hostedPaymentSettings: {
         setting: [
           {
@@ -147,8 +160,67 @@ async function hostedToken(request, env) {
     token: result.token,
     amount,
     invoice,
+    saleType: transactionType,
     action: paymentForm,
     communicatorUrl,
+  });
+}
+
+async function followOn(request, env, transactionType) {
+  if (!secretsReady(env)) {
+    return json(
+      {
+        error: "Sandbox secrets are not configured",
+        required: ["ANET_API_LOGIN_ID", "ANET_TRANSACTION_KEY"],
+      },
+      503,
+    );
+  }
+  if (apiUrl(env) !== SANDBOX_API) {
+    return json({ error: "This demo uses only Authorize.Net sandbox hosted payment URLs" }, 500);
+  }
+  let payload;
+  try {
+    payload = await request.json();
+  } catch {
+    return json({ error: "Request body must be JSON" }, 400);
+  }
+  const refTransId = String(payload.transId || "").trim();
+  const amount = String(payload.amount || "").trim();
+  const cardLast4 = String(payload.cardLast4 || "").trim();
+  const expirationDate = String(payload.expiration || "").trim();
+  if (!/^\d+$/.test(refTransId)) return json({ error: "transId is required" }, 400);
+  if ((transactionType === "priorAuthCaptureTransaction" || transactionType === "refundTransaction") && !/^\d+\.\d{2}$/.test(amount)) {
+    return json({ error: "amount is required" }, 400);
+  }
+  if (transactionType === "refundTransaction" && (!/^\d{4}$/.test(cardLast4) || !expirationDate)) {
+    return json({ error: "cardLast4 and expiration are required" }, 400);
+  }
+  const apiBody = {
+    createTransactionRequest: {
+      merchantAuthentication: {
+        name: String(env.ANET_API_LOGIN_ID).trim(),
+        transactionKey: String(env.ANET_TRANSACTION_KEY).trim(),
+      },
+      transactionRequest: followOnTransactionRequest({ transactionType, amount, refTransId, cardLast4, expirationDate }),
+    },
+  };
+  console.log(JSON.stringify({ event: "accept_hosted_follow_on_requested", transactionType, transId: refTransId }));
+  const result = await readGatewayJson(await fetch(apiUrl(env), {
+    method: "POST",
+    headers: { "content-type": "application/json" },
+    body: JSON.stringify(apiBody),
+  }));
+  const tx = result?.transactionResponse || {};
+  const messages = result?.messages || {};
+  return json({
+    ok: messages.resultCode === "Ok" && tx.responseCode === "1",
+    transactionType,
+    amount: transactionType === "voidTransaction" ? undefined : amount,
+    transId: tx.transId || refTransId,
+    resultCode: messages.resultCode,
+    responseCode: tx.responseCode,
+    responseReasonDescription: tx.errors?.[0]?.errorText || tx.messages?.[0]?.description,
   });
 }
 

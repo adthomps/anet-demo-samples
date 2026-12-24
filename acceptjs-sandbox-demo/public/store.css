@@ -31,6 +31,7 @@ h2 { font-size: 1.2rem; }
 .price { font-weight: 700; }
 .muted { color: var(--muted); }
 button, .button { font: inherit; background: var(--ink); color: var(--card); border: 0; padding: 0.65rem 0.95rem; cursor: pointer; text-decoration: none; display: inline-block; }
+[hidden] { display: none !important; }
 button.quiet, .button.quiet { background: transparent; color: var(--ink); border: 1px solid var(--ink); }
 button:disabled { opacity: 0.5; cursor: wait; }
 table { width: 100%; border-collapse: collapse; background: var(--card); }
